@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Monero, along the price line — 2014 to now</title>
+<meta name="description" content="Twelve years of Monero's price as a timeline. Every dot on the line is an event: a fork, a delisting, a record.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="kicker">Monero · XMR · 2014 → 2026</p>
+    <h1>The price of <em>privacy</em>, in one line.</h1>
+    <p class="lede">Monero has been called a referendum on financial privacy. This is that referendum drawn as a timeline: the line is the market, the dots are the days the network changed underneath it — a fork that hid amounts, an exchange that walked away, a record that took eight years to break. It opens in May 2014 with a year on screen: scroll and the page holds still while the years pass sideways, then lets you go.</p>
+
+    <div class="ticker" id="ticker">
+      <span class="pulse" id="liveDot" aria-hidden="true"></span>
+      <span class="t-label">XMR / USD</span>
+      <span class="t-price" id="livePrice">—</span>
+      <span class="t-change" id="liveChange"></span>
+      <span class="t-stamp" id="liveStamp">connecting…</span>
+    </div>
+
+    <dl class="stats">
+      <div><dt>Highest close</dt><dd id="statAth">—</dd></div>
+      <div><dt>Lowest close</dt><dd id="statAtl">—</dd></div>
+      <div><dt>Since first print</dt><dd id="statMult">—</dd></div>
+    </dl>
+  </header>
+
+  <main class="chart-wrap" id="chartWrap">
+    <section class="pin" id="pin">
+      <div class="pin-stage" id="pinStage">
+        <div class="chart-head">
+          <div class="chart-head-text">
+            <h2>Twelve years, a year at a time</h2>
+            <p>Scroll to travel. The page holds here while the line runs from 2014 to today, then carries on down.</p>
+          </div>
+          <ul class="legend" aria-label="Event categories">
+            <li class="cat-protocol"><i></i>Protocol</li>
+            <li class="cat-price"><i></i>Price</li>
+            <li class="cat-exchange"><i></i>Exchange</li>
+            <li class="cat-research"><i></i>Research</li>
+            <li class="cat-community"><i></i>Community</li>
+          </ul>
+        </div>
+
+        <div class="chart-shell" id="chartShell">
+          <div class="yaxis" id="yaxis" aria-hidden="true"></div>
+          <div class="stage" id="stage" tabindex="0" role="group" aria-label="Monero price timeline, starting in 2014 and running to today"></div>
+          <div class="edge" id="edgeR" aria-hidden="true"></div>
+          <p class="scroll-note" id="scrollNote" aria-hidden="true">keep scrolling &#8594;</p>
+
+          <aside class="pin-card" id="pinCard" aria-live="polite">
+            <button class="pin-card-x" id="pcClose" type="button" aria-label="Close">&#215;</button>
+            <p class="pc-meta"><span class="chip" id="pcChip"></span><time id="pcDate"></time></p>
+            <h3 id="pcTitle"></h3>
+            <p id="pcBody"></p>
+          </aside>
+        </div>
+
+        <div class="rail-row" aria-hidden="true">
+          <span>2014</span>
+          <div class="rail" id="rail"><span class="rail-win" id="railWin"></span></div>
+          <span>2026</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="reader" id="reader" aria-live="polite">
+      <div class="reader-main">
+        <div class="reader-meta">
+          <span class="chip" id="rChip">Price</span>
+          <time id="rDate">14 Jan 2026</time>
+          <span class="r-price" id="rPrice">$713</span>
+        </div>
+        <h2 class="r-title" id="rTitle">The record: $798.91</h2>
+        <p class="r-body" id="rBody"></p>
+      </div>
+      <div class="reader-nav">
+        <button class="nav-btn" id="rPrev" type="button" aria-label="Previous event">←</button>
+        <span class="r-count" id="rCount">1 / 1</span>
+        <button class="nav-btn" id="rNext" type="button" aria-label="Next event">→</button>
+      </div>
+    </section>
+
+    <section class="event-list" id="eventList" aria-label="Monero timeline, all events"></section>
+  </main>
+
+  <footer class="foot">
+    <p>Price history: Bitfinex XMR/USD daily closes. The 2014–2016 stretch is rebuilt from Poloniex XMR/BTC multiplied by BTC/USD, which is why the earliest prices are an approximation. Live price from the CoinGecko public API, refreshed once a minute.</p>
+    <p>Event dates: the Monero GitHub hard-fork table, getmonero.org release notes and roadmap, Binance and OKX delisting notices, LocalMonero's wind-down announcement, and coverage from CoinDesk, Decrypt, DL News and the Monero Research Lab notes. Built as a visual timeline, not investment advice.</p>
+  </footer>
+
+</div>
+<noscript><p class="noscript">This timeline draws itself with JavaScript, so it needs it enabled.</p></noscript>
+<script src="price-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

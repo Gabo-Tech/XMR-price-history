@@ -1,0 +1,1049 @@
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   *  Data
+   * ------------------------------------------------------------------ */
+
+  var DAY = 86400000;
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  var CATS = {
+    protocol: { label: 'Protocol' },
+    price: { label: 'Price' },
+    exchange: { label: 'Exchange' },
+    research: { label: 'Research' },
+    community: { label: 'Community' }
+  };
+
+  var EVENTS = [
+    {
+      date: '2014-04-18', cat: 'protocol', title: 'Monero goes live',
+      body: 'Forked from Bytecoin\u2019s CryptoNote code with no premine and no ICO. Within weeks the original maintainer stepped back and the project passed to a group of volunteers who have run it ever since.'
+    },
+    {
+      date: '2015-01-14', cat: 'price', title: 'Twenty-one cents',
+      body: 'Monero\u2019s lowest recorded price: $0.214, on the same day Bitcoin made its own 2015 low. Liquidity was almost nil; the network kept producing blocks.'
+    },
+    {
+      date: '2017-01-05', cat: 'protocol', title: 'RingCT hides the amounts',
+      body: 'Ring confidential transactions activate at block 1,220,516, wrapping every amount in a cryptographic proof. Wallets adopted them quickly; making them mandatory took the rest of the year.'
+    },
+    {
+      date: '2017-03-16', cat: 'price', title: 'First close above $20',
+      body: 'XMR closes over $20 for the first time, nine months before the peak of the cycle.'
+    },
+    {
+      date: '2017-08-25', cat: 'price', title: 'First close above $100',
+      body: 'Three months after crossing $20, XMR closes above $100. Monero\u2019s first mobile wallet, Monerujo, shipped the same month.'
+    },
+    {
+      date: '2017-09-16', cat: 'protocol', title: 'Privacy stops being optional',
+      body: 'v0.11 Helium Hydra requires RingCT on every transaction and raises the minimum ring size to five, so no wallet can quietly send a transparent payment.'
+    },
+    {
+      date: '2017-11-28', cat: 'price', title: 'First close above $200',
+      body: 'The last round number before the cycle peak, reached 95 days after $100.'
+    },
+    {
+      date: '2017-12-20', cat: 'price', title: 'The 2017 top: $469',
+      body: 'XMR closes the bull run at $469. In twelve months it went from single digits to three of them. That record would stand for eight years.'
+    },
+    {
+      date: '2018-04-06', cat: 'protocol', title: 'ASICs out',
+      body: 'The April 2018 fork moves to CryptoNight variant 1, raises the minimum ring size to seven and adds the first hardware-wallet support. Mining hardware built for the old algorithm stops working.'
+    },
+    {
+      date: '2018-10-18', cat: 'protocol', title: 'Bulletproofs',
+      body: 'Bulletproofs make range proofs about 80% smaller, fees fall sharply, and ring size is fixed at 11 so wallets can no longer choose a weaker privacy setting.'
+    },
+    {
+      date: '2019-11-30', cat: 'protocol', title: 'RandomX makes mining a CPU sport',
+      body: 'RandomX replaces CryptoNight as proof of work, designed to resist ASICs and GPUs and keep mining on ordinary computers.'
+    },
+    {
+      date: '2020-10-17', cat: 'protocol', title: 'CLSAG signatures',
+      body: 'v0.17 Oxygen Orion shrinks ring signatures with CLSAG, making transactions roughly 20\u201325% smaller and faster to verify, while Dandelion++ improves network privacy.'
+    },
+    {
+      date: '2021-05-09', cat: 'price', title: 'The 2021 top: $484',
+      body: 'XMR closes at $484, a hair above the 2018 high. The old record on a daily close would hold for another four and a half years.'
+    },
+    {
+      date: '2021-08-01', cat: 'community', title: 'Monero to Bitcoin, atomically',
+      body: 'A working Monero\u2013Bitcoin atomic swap is demonstrated, a route to trading XMR without a custodian. P2Pool, the decentralized mining pool, launches two months later.'
+    },
+    {
+      date: '2022-06-09', cat: 'protocol', title: 'Tail emission begins',
+      body: 'At block 2,641,623 the main emission ends and a permanent 0.6 XMR per block reward starts, about 0.3 XMR a minute forever. Monero has no hard cap, on purpose.'
+    },
+    {
+      date: '2022-08-13', cat: 'protocol', title: 'Ring size 16',
+      body: 'The v0.18 Fluorine Fermi network upgrade raises ring size from 11 to 16, adds Bulletproofs+ and view tags, and cuts wallet sync time by 30\u201340%.'
+    },
+    {
+      date: '2024-02-20', cat: 'exchange', title: 'Binance delists XMR',
+      body: 'Binance removes XMR/BTC, XMR/ETH, XMR/USDT and XMR/BNB, weeks after OKX dropped its Monero pairs. The price falls about 30% to a 20-month low, and Kraken later exits the EEA as well.'
+    },
+    {
+      date: '2024-05-07', cat: 'community', title: 'LocalMonero winds down',
+      body: 'The largest peer-to-peer Monero marketplace disables new signups, stops trades on 14 May and takes the site down in November, after seven years.'
+    },
+    {
+      date: '2024-11-15', cat: 'price', title: 'The bottom: $142',
+      body: 'After a year of delistings, XMR closes near $142, roughly 70% below the 2021 peak.'
+    },
+    {
+      date: '2025-09-27', cat: 'research', title: 'FCMP++ goes public',
+      body: 'The first public alpha stressnet ships FCMP++ and Carrot: instead of hiding a payment among 15 decoys, a proof would place it among every eligible output on the chain. Days earlier, an 18-block reorg attributed to Qubic\u2019s mining experiment had put chain security back in the headlines.'
+    },
+    {
+      date: '2026-01-14', cat: 'price', title: 'The record: $798.91',
+      body: 'XMR broke its 2018 record on 12 January, then peaked at $798.91 on the 14th. Privacy coins led a market rotation, and Monero\u2019s market value passed $13 billion.'
+    },
+    {
+      date: '2026-02-06', cat: 'price', title: 'The hangover: $278',
+      body: 'Six weeks after the record, XMR trades as low as $278 and closes near $292, down more than 60% from the peak.'
+    },
+    {
+      date: '2026-04-28', cat: 'research', title: 'FCMP++ beta opens',
+      body: 'Beta stressnet v1.0 is published for public testing; by September a third beta adds hot/cold wallet support and RandomX v2 tests. Hardware wallets, multisig and transaction proofs are still missing, and no mainnet date is set \u2014 developers point at 2027.'
+    },
+    {
+      date: '2026-11-30', cat: 'price', title: 'November slide',
+      body: 'After closing October at $598, XMR gives back a third in November and trades near $415 at month end, as the whole market sells off.'
+    }
+  ];
+
+  /* ------------------------------------------------------------------ *
+   *  Price series
+   * ------------------------------------------------------------------ */
+
+  var raw = window.XMR_SERIES || [];
+  var series = [];
+  for (var s = 0; s < raw.length; s += 2) series.push([window.XMR_START_DAY + raw[s], raw[s + 1]]);
+  if (!series.length) return;
+
+  var firstDay = series[0][0];
+  var lastDay = series[series.length - 1][0];
+  var lastPrice = series[series.length - 1][1];
+
+  var state = { selected: 0, live: null };
+  var view = null;
+  var revealed = {};
+  var hasScrolled = false;
+  var drag = { active: false, moved: false, startX: 0, startScroll: 0 };
+
+  function dayOf(iso) {
+    var bits = iso.split('-');
+    return Math.floor(Date.UTC(+bits[0], +bits[1] - 1, +bits[2]) / DAY);
+  }
+
+  function fmtDate(day) {
+    var d = new Date(day * DAY);
+    return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  }
+
+  function money(p) {
+    if (p == null) return '\u2014';
+    if (p >= 1000) return '$' + Math.round(p).toLocaleString('en-US');
+    if (p >= 100) return '$' + p.toFixed(0);
+    if (p >= 1) return '$' + p.toFixed(2);
+    return '$' + p.toFixed(3);
+  }
+
+  function esc(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+  function priceAt(day) {
+    if (day < firstDay) return null;
+    var lo = 0, hi = series.length - 1;
+    while (lo < hi) {
+      var mid = (lo + hi) >> 1;
+      if (series[mid][0] < day) lo = mid + 1; else hi = mid;
+    }
+    return series[lo][1];
+  }
+
+  function firstPrice() { return series[0][1]; }
+
+  EVENTS.forEach(function (ev) {
+    ev.day = dayOf(ev.date);
+    ev.pos = Math.max(ev.day, firstDay);
+    ev.price = priceAt(ev.day);
+    ev.dotPrice = ev.price == null ? firstPrice() : ev.price;
+  });
+
+  /* ------------------------------------------------------------------ *
+   *  DOM
+   * ------------------------------------------------------------------ */
+
+  var stage = document.getElementById('stage');
+  var chartWrap = document.getElementById('chartWrap');
+  var pin = document.getElementById('pin');
+  var pinStage = document.getElementById('pinStage');
+  var listHost = document.getElementById('eventList');
+  var yaxis = document.getElementById('yaxis');
+  var railWin = document.getElementById('railWin');
+  var rail = document.getElementById('rail');
+  var edgeR = document.getElementById('edgeR');
+  var scrollNote = document.getElementById('scrollNote');
+  var liveDot = document.getElementById('liveDot');
+  var livePriceEl = document.getElementById('livePrice');
+  var liveChangeEl = document.getElementById('liveChange');
+  var liveStampEl = document.getElementById('liveStamp');
+  var statAth = document.getElementById('statAth');
+  var statAtl = document.getElementById('statAtl');
+  var statMult = document.getElementById('statMult');
+  var rChip = document.getElementById('rChip');
+  var rDate = document.getElementById('rDate');
+  var rPrice = document.getElementById('rPrice');
+  var rTitle = document.getElementById('rTitle');
+  var rBody = document.getElementById('rBody');
+  var rCount = document.getElementById('rCount');
+  var rPrev = document.getElementById('rPrev');
+  var rNext = document.getElementById('rNext');
+  var pinCard = document.getElementById('pinCard');
+  var pcChip = document.getElementById('pcChip');
+  var pcDate = document.getElementById('pcDate');
+  var pcTitle = document.getElementById('pcTitle');
+  var pcBody = document.getElementById('pcBody');
+  var pcClose = document.getElementById('pcClose');
+
+  /* ------------------------------------------------------------------ *
+   *  Chart
+   * ------------------------------------------------------------------ */
+
+  var LOG_MIN = Math.log10(0.16);
+  var LOG_MAX = Math.log10(950);
+  var TICK_POOL = (function () {
+    var out = [];
+    for (var e = -2; e <= 4; e++) {
+      [1, 1.5, 2, 3, 4, 5, 6, 8].forEach(function (m) { out.push(m * Math.pow(10, e)); });
+    }
+    return out;
+  })();
+
+  function draw() {
+    var W = Math.round(stage.clientWidth || chartWrap.clientWidth || 1200);
+    if (!W) return;
+
+    var frac = stage.scrollWidth ? stage.scrollLeft / stage.scrollWidth : 0;
+    var mobile = W < 900;
+    var pinned = !mobile && window.innerWidth >= 900;
+
+    chartWrap.classList.toggle('is-mobile', mobile);
+    chartWrap.classList.toggle('is-pinned', pinned);
+    stage.innerHTML = '';
+    revealed = {};
+    view = buildChart(W, mobile, pinned);
+    paintSelection();
+    setPinGeometry();
+    if (pinned) updatePin();
+    else stage.scrollLeft = Math.round(frac * stage.scrollWidth);
+
+    var t0 = targetLogRange(view);
+    view.logMax = t0.logMax;
+    view.logMin = t0.logMin;
+    view.tLogMax = t0.logMax;
+    view.tLogMin = t0.logMin;
+    applyScale();
+
+    updateReveals();
+    updateRail();
+    updateEdges();
+  }
+
+  function buildChart(W, mobile, pinned) {
+    var padL = mobile ? 44 : 58;
+    var padR = 44;
+    var visibleDays = mobile ? 200 : 365;
+    var ppd = (W - padL - padR) / visibleDays;
+    var d0 = firstDay;
+    var d1 = lastDay + 12;
+    var xOf = function (d) { return padL + (d - d0) * ppd; };
+    var totalW = Math.ceil(xOf(d1) + padR);
+
+    var BW = 170, BH = 68, GAPX = 14, LANE = 76;
+    var midPrice = Math.pow(10, (LOG_MIN + LOG_MAX) / 2);
+
+    var lanes = { top: [], bottom: [] };
+    var placements = [];
+
+    if (!mobile) {
+      EVENTS.forEach(function (ev, i) {
+        var x = xOf(ev.pos);
+        var left = clamp(x - BW / 2, padL + 6, totalW - BW - 8);
+        var near = ev.dotPrice < midPrice ? 'bottom' : 'top';
+        var best = null;
+
+        ['top', 'bottom'].forEach(function (side) {
+          lanes[side].forEach(function (L, k) {
+            if (left <= L.end + GAPX) return;
+            if (!best || k < best.lane || (k === best.lane && side === near && best.side !== near)) {
+              best = { side: side, lane: k };
+            }
+          });
+        });
+
+        if (best) {
+          lanes[best.side][best.lane].end = left + BW;
+          placements.push({ ev: ev, i: i, x: x, side: best.side, lane: best.lane, left: left });
+        } else {
+          var side = lanes.top.length === lanes.bottom.length ? near
+            : (lanes.top.length < lanes.bottom.length ? 'top' : 'bottom');
+          lanes[side].push({ end: left + BW });
+          placements.push({ ev: ev, i: i, x: x, side: side, lane: lanes[side].length - 1, left: left });
+        }
+      });
+    }
+
+    var topLanes = lanes.top.length;
+    var bottomLanes = lanes.bottom.length;
+    var plotH;
+    if (pinned) {
+      /* the pinned chart takes whatever is left of the screen under the
+         header and rail — about 90vh, and taller than the strip ever was */
+      var headEl = document.querySelector('.chart-head');
+      var railEl = document.querySelector('.rail-row');
+      var chrome = (headEl ? headEl.offsetHeight : 74) + (railEl ? railEl.offsetHeight : 30) + 46;
+      var room = (pinStage.clientHeight || window.innerHeight) - chrome;
+      plotH = Math.round(clamp(room - (topLanes + bottomLanes) * LANE - 64, 240, 780));
+    } else if (mobile) {
+      plotH = 190;
+    } else {
+      plotH = Math.round(clamp(W * 0.3, 250, 350));
+    }
+    var plotTop = 16 + topLanes * LANE;
+    var plotBottom = plotTop + plotH;
+    var totalH = plotBottom + 40 + bottomLanes * LANE + 8;
+
+    var yOf = function (p) {
+      return plotBottom - ((Math.log10(Math.max(p, 0.05)) - LOG_MIN) / (LOG_MAX - LOG_MIN)) * plotH;
+    };
+
+    var out = [];
+    out.push('<svg class="chart-svg" viewBox="0 0 ' + totalW + ' ' + totalH + '" width="' + totalW + '" height="' + totalH + '" role="img" aria-label="Monero price from 2014 to today, one year per screen, with ' + EVENTS.length + ' annotated events">');
+    out.push('<defs>');
+    out.push('<linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb066"/><stop offset="0.55" stop-color="#ff7a2f"/><stop offset="1" stop-color="#ff4d00"/></linearGradient>');
+    out.push('<linearGradient id="areaFill" x1="0" y1="' + plotTop + '" x2="0" y2="' + plotBottom + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff6a1a" stop-opacity="0.24"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></linearGradient>');
+    out.push('<clipPath id="plotClip"><rect x="0" y="' + plotTop + '" width="' + totalW + '" height="' + plotH + '"/></clipPath>');
+    out.push('</defs>');
+
+    /* horizontal price grid: repositioned whenever the scale refits */
+    var gridLines = mobile ? 8 : 14;
+    for (var gl = 0; gl < gridLines; gl++) {
+      out.push('<line class="grid" data-grid="' + gl + '" x1="0" y1="0" x2="' + totalW + '" y2="0"/>');
+    }
+
+    /* month + year grid */
+    var endYear = new Date(d1 * DAY).getUTCFullYear();
+    for (var yr = 2014; yr <= endYear; yr++) {
+      for (var m = 0; m < 12; m++) {
+        var md = Math.floor(Date.UTC(yr, m, 1) / DAY);
+        if (md < d0 || md > d1) continue;
+        var mx = xOf(md);
+        var jan = m === 0;
+        out.push('<line class="grid grid-v' + (jan ? ' grid-y' : '') + '" x1="' + mx.toFixed(1) + '" y1="' + plotTop + '" x2="' + mx.toFixed(1) + '" y2="' + plotBottom + '"/>');
+        if (jan) {
+          out.push('<text class="axis year" x="' + (mx + 7).toFixed(1) + '" y="' + (plotBottom + 19) + '">' + yr + '</text>');
+        } else if (!mobile && m % 3 === 0) {
+          out.push('<text class="axis month" x="' + (mx + 5).toFixed(1) + '" y="' + (plotBottom + 19) + '">' + MONTHS[m] + '</text>');
+        }
+      }
+    }
+
+    /* area + line */
+    var line = '';
+    for (var i2 = 0; i2 < series.length; i2++) {
+      line += (i2 ? 'L' : 'M') + xOf(series[i2][0]).toFixed(1) + ',' + yOf(series[i2][1]).toFixed(1);
+    }
+    out.push('<g clip-path="url(#plotClip)"><g class="price-g" id="priceG">');
+    out.push('<path d="' + line + 'L' + xOf(lastDay).toFixed(1) + ',' + plotBottom + 'L' + xOf(firstDay).toFixed(1) + ',' + plotBottom + 'Z" fill="url(#areaFill)"/>');
+    out.push('<path class="price-line" d="' + line + '"/>');
+    out.push('</g></g>');
+
+    /* leader lines */
+    placements.forEach(function (b) {
+      var top = b.side === 'top' ? plotTop - 14 - BH - b.lane * LANE : plotBottom + 46 + b.lane * LANE;
+      var edgeY = b.side === 'top' ? top + BH : top;
+      var dotY = yOf(b.ev.dotPrice);
+      var anchorX = clamp(b.x, b.left + 22, b.left + BW - 22);
+      var elbow = dotY + (b.side === 'top' ? -14 : 14);
+      out.push('<path class="leader cat-' + b.ev.cat + '" data-leader="' + b.i + '" d="M' + b.x.toFixed(1) + ',' + dotY.toFixed(1) + ' L' + b.x.toFixed(1) + ',' + elbow.toFixed(1) + ' L' + anchorX.toFixed(1) + ',' + edgeY.toFixed(1) + '"/>');
+    });
+
+    /* event dots */
+    EVENTS.forEach(function (ev, i) {
+      out.push('<circle class="dot cat-' + ev.cat + '" data-dot="' + i + '" cx="' + xOf(ev.pos).toFixed(1) + '" cy="' + yOf(ev.dotPrice).toFixed(1) + '" r="' + (mobile ? 3.6 : 4.4) + '"><title>' + esc(fmtDate(ev.day) + ' \u2014 ' + ev.title) + '</title></circle>');
+    });
+
+    /* live marker at the last close */
+    var lx = xOf(lastDay), ly = yOf(lastPrice);
+    out.push('<circle class="live-halo" cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="8"/>');
+    out.push('<circle class="live-core" cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="3.6"/>');
+    out.push('<text class="axis live-label" x="' + (lx - 12).toFixed(1) + '" y="' + (ly - 13).toFixed(1) + '" text-anchor="end">today</text>');
+
+    out.push('<g class="cross" id="cross" aria-hidden="true"><line class="cross-line" x1="0" y1="' + plotTop + '" x2="0" y2="' + plotBottom + '"/><circle class="cross-dot" r="3.6"/></g>');
+    out.push('</svg>');
+
+    /* bubbles */
+    placements.forEach(function (b) {
+      var top = b.side === 'top' ? plotTop - 14 - BH - b.lane * LANE : plotBottom + 46 + b.lane * LANE;
+      var anchorX = clamp(b.x, b.left + 22, b.left + BW - 22);
+      var active = b.i === state.selected ? ' is-active' : '';
+      out.push(
+        '<button type="button" class="bubble side-' + b.side + ' cat-' + b.ev.cat + active + '"' +
+        ' data-i="' + b.i + '"' +
+        ' style="left:' + b.left.toFixed(1) + 'px;top:' + top + 'px;width:' + BW + 'px"' +
+        ' aria-label="' + esc(fmtDate(b.ev.day) + ': ' + b.ev.title) + '">' +
+        '<span class="b-meta"><i></i>' + esc(fmtDate(b.ev.day)) + '</span>' +
+        '<span class="b-title">' + esc(b.ev.title) + '</span>' +
+        '<span class="b-tail" style="left:' + (anchorX - b.left - 5).toFixed(1) + 'px"></span>' +
+        '</button>'
+      );
+    });
+
+    out.push('<div class="tip" id="tip" role="status"></div>');
+
+    var canvas = document.createElement('div');
+    canvas.className = 'canvas';
+    canvas.style.width = totalW + 'px';
+    canvas.style.height = totalH + 'px';
+    canvas.innerHTML = out.join('');
+    stage.appendChild(canvas);
+    stage.style.height = (totalH + (pinned ? 0 : 12)) + 'px';
+    edgeR.style.height = totalH + 'px';
+    yaxis.style.height = totalH + 'px';
+
+    var dotsArr = Array.prototype.map.call(canvas.querySelectorAll('[data-dot]'), function (el) {
+      return { el: el, price: EVENTS[+el.dataset.dot].dotPrice };
+    });
+
+    var leadersArr = placements.map(function (b) {
+      var bTop = b.side === 'top' ? plotTop - 14 - BH - b.lane * LANE : plotBottom + 46 + b.lane * LANE;
+      return {
+        el: canvas.querySelector('[data-leader="' + b.i + '"]'),
+        x: b.x,
+        side: b.side,
+        edgeY: b.side === 'top' ? bTop + BH : bTop,
+        anchorX: clamp(b.x, b.left + 22, b.left + BW - 22),
+        price: b.ev.dotPrice
+      };
+    });
+
+    return {
+      mobile: mobile,
+      pinned: pinned,
+      travel: 0,
+      bubbles: placements.map(function (b) { return { i: b.i, left: b.left, w: BW }; }),
+      eventX: EVENTS.map(function (ev, i) { return { i: i, x: xOf(ev.pos) }; }),
+      W: W,
+      padL: padL,
+      padR: padR,
+      ppd: ppd,
+      d0: d0,
+      d1: d1,
+      totalW: totalW,
+      totalH: totalH,
+      plotTop: plotTop,
+      plotBottom: plotBottom,
+      plotH: plotH,
+      logMax: LOG_MAX,
+      logMin: LOG_MIN,
+      tLogMax: LOG_MAX,
+      tLogMin: LOG_MIN,
+      priceG: canvas.querySelector('#priceG'),
+      grad: canvas.querySelector('#areaFill'),
+      gridH: canvas.querySelectorAll('[data-grid]'),
+      dots: dotsArr,
+      leaders: leadersArr,
+      live: {
+        halo: canvas.querySelector('.live-halo'),
+        core: canvas.querySelector('.live-core'),
+        label: canvas.querySelector('.live-label'),
+        price: lastPrice
+      },
+      xOf: xOf,
+      yOf: function (p) { return yNow(p); },
+      cross: stage.querySelector('#cross'),
+      crossLine: stage.querySelector('.cross-line'),
+      crossDot: stage.querySelector('.cross-dot'),
+      tip: stage.querySelector('#tip')
+    };
+  }
+
+  function yNow(p) {
+    if (!view) return 0;
+    var k = view.plotH / (view.logMax - view.logMin);
+    return view.plotTop + (view.logMax - Math.log10(Math.max(p, 0.05))) * k;
+  }
+
+  /* The height scale follows what is on screen. The price is already linear in
+     log price, so refitting the window is a single transform on the price group. */
+
+  function applyScale() {
+    var v = view;
+    if (!v || !v.priceG) return;
+
+    var k0 = v.plotH / (LOG_MAX - LOG_MIN);
+    var k = v.plotH / (v.logMax - v.logMin);
+    var sy = k / k0;
+    var ty = v.plotTop * (1 - sy) + (v.logMax - LOG_MAX) * k;
+    v.priceG.setAttribute('transform', 'translate(0 ' + ty.toFixed(2) + ') scale(1 ' + sy.toFixed(4) + ')');
+
+    /* keep the area fade pinned to the visible plot, not the old one */
+    if (v.grad) {
+      v.grad.setAttribute('y1', ((v.plotTop - ty) / sy).toFixed(1));
+      v.grad.setAttribute('y2', ((v.plotBottom - ty) / sy).toFixed(1));
+    }
+
+    var yp = function (p) {
+      return v.plotTop + (v.logMax - Math.log10(Math.max(p, 0.05))) * k;
+    };
+
+    v.dots.forEach(function (d) {
+      var cy = yp(d.price);
+      d.el.setAttribute('cy', cy.toFixed(1));
+      d.el.style.opacity = cy < v.plotTop - 4 || cy > v.plotBottom + 4 ? '0' : '';
+    });
+
+    v.leaders.forEach(function (L) {
+      var dotY = yp(L.price);
+      var elbow = dotY + (L.side === 'top' ? -14 : 14);
+      L.el.setAttribute('d',
+        'M' + L.x.toFixed(1) + ',' + dotY.toFixed(1) +
+        ' L' + L.x.toFixed(1) + ',' + elbow.toFixed(1) +
+        ' L' + L.anchorX.toFixed(1) + ',' + L.edgeY.toFixed(1));
+    });
+
+    if (v.live) {
+      var ly = yp(v.live.price);
+      var liveOff = ly < v.plotTop - 4 || ly > v.plotBottom + 4;
+      v.live.halo.setAttribute('cy', ly.toFixed(1));
+      v.live.core.setAttribute('cy', ly.toFixed(1));
+      v.live.label.setAttribute('y', (ly - 13).toFixed(1));
+      v.live.halo.style.display = liveOff ? 'none' : '';
+      v.live.core.style.display = liveOff ? 'none' : '';
+      v.live.label.style.display = liveOff ? 'none' : '';
+    }
+
+    var ticks = [];
+    var minGap = v.mobile ? 40 : 42;
+    for (var i = 0; i < TICK_POOL.length; i++) {
+      var val = TICK_POOL[i];
+      var lg = Math.log10(val);
+      if (lg <= v.logMin + 0.03 || lg >= v.logMax - 0.03) continue;
+      var y = v.plotTop + (v.logMax - lg) * k;
+      if (ticks.length && ticks[ticks.length - 1].y - y < minGap) continue;
+      ticks.push({ v: val, y: y });
+    }
+
+    var html = '';
+    for (var t = 0; t < ticks.length; t++) {
+      var tv = ticks[t].v;
+      var label = tv >= 100 ? '$' + Math.round(tv) : (tv >= 1 ? '$' + Math.round(tv * 10) / 10 : '$' + tv.toFixed(2));
+      html += '<span style="top:' + ticks[t].y.toFixed(1) + 'px">' + label + '</span>';
+    }
+    yaxis.innerHTML = html;
+
+    for (var gi = 0; gi < v.gridH.length; gi++) {
+      var lineEl = v.gridH[gi];
+      if (gi < ticks.length) {
+        lineEl.setAttribute('y1', ticks[gi].y.toFixed(1));
+        lineEl.setAttribute('y2', ticks[gi].y.toFixed(1));
+        lineEl.style.display = '';
+      } else {
+        lineEl.style.display = 'none';
+      }
+    }
+  }
+
+  function targetLogRange(v) {
+    var left = v.d0 + (stage.scrollLeft - v.padL) / v.ppd;
+    var right = left + stage.clientWidth / v.ppd;
+    var lo = Infinity, hi = -Infinity;
+    for (var i = 0; i < series.length; i++) {
+      var day = series[i][0];
+      if (day < left || day > right) continue;
+      if (series[i][1] < lo) lo = series[i][1];
+      if (series[i][1] > hi) hi = series[i][1];
+    }
+    if (!isFinite(lo)) return { logMin: LOG_MIN, logMax: LOG_MAX };
+
+    var a = Math.log10(lo), b = Math.log10(hi);
+    var pad = Math.max(0.06, (b - a) * 0.14);
+    a -= pad;
+    b += pad;
+
+    var minSpan = v.mobile ? 0.6 : 0.55;
+    if (b - a < minSpan) {
+      var mid = (a + b) / 2;
+      a = mid - minSpan / 2;
+      b = mid + minSpan / 2;
+    }
+    if (a < LOG_MIN) { b += LOG_MIN - a; a = LOG_MIN; }
+    if (b > LOG_MAX) { a -= b - LOG_MAX; b = LOG_MAX; }
+    return { logMin: Math.max(LOG_MIN, a), logMax: Math.min(LOG_MAX, b) };
+  }
+
+  var scaleRaf = null;
+
+  function updateScale() {
+    if (!view) return;
+    var t = targetLogRange(view);
+    if (Math.abs(t.logMax - view.tLogMax) < 0.005 && Math.abs(t.logMin - view.tLogMin) < 0.005) return;
+    view.tLogMax = t.logMax;
+    view.tLogMin = t.logMin;
+    if (!scaleRaf) scaleRaf = requestAnimationFrame(stepScale);
+  }
+
+  function stepScale() {
+    scaleRaf = null;
+    if (!view) return;
+    view.logMax += (view.tLogMax - view.logMax) * 0.25;
+    view.logMin += (view.tLogMin - view.logMin) * 0.25;
+    if (Math.abs(view.tLogMax - view.logMax) < 0.004) view.logMax = view.tLogMax;
+    if (Math.abs(view.tLogMin - view.logMin) < 0.004) view.logMin = view.tLogMin;
+    applyScale();
+    if (view.logMax !== view.tLogMax || view.logMin !== view.tLogMin) {
+      scaleRaf = requestAnimationFrame(stepScale);
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Reveal on scroll
+   * ------------------------------------------------------------------ */
+
+  function revealEvent(i, on) {
+    var els = stage.querySelectorAll('[data-dot="' + i + '"], [data-leader="' + i + '"], .bubble[data-i="' + i + '"]');
+    Array.prototype.forEach.call(els, function (el) { el.classList.toggle('is-in', on); });
+  }
+
+  /* Events fade in as the timeline reaches them, from page scroll, drag or
+     arrow keys. Recomputed from the offset so a fast scrub never leaves one behind. */
+
+  function updateReveals() {
+    if (!view) return;
+    var hi = stage.scrollLeft + stage.clientWidth + 150;
+
+    /* anything the line has already reached stays lit, so a fast flick
+       cannot leave a dot behind in the middle of the story */
+    function maybe(i, x) {
+      if (revealed[i]) return;
+      if (x < hi) {
+        revealed[i] = true;
+        revealEvent(i, true);
+      }
+    }
+
+    view.bubbles.forEach(function (b) { maybe(b.i, b.left + b.w / 2); });
+    view.eventX.forEach(function (ev) { maybe(ev.i, ev.x); });
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Pinned section: vertical scroll drives the timeline sideways
+   * ------------------------------------------------------------------ */
+
+  function setPinGeometry() {
+    if (!view) return;
+    if (!view.pinned) {
+      pin.style.height = '';
+      view.travel = 0;
+      return;
+    }
+    var maxScroll = Math.max(0, stage.scrollWidth - stage.clientWidth);
+    /* roughly three chart pixels per page pixel: twelve years in a few screens */
+    var travel = Math.round(clamp(maxScroll / 3, window.innerHeight * 2.2, window.innerHeight * 6));
+    view.travel = travel;
+    pin.style.height = (window.innerHeight + travel) + 'px';
+    pinStage.style.height = window.innerHeight + 'px';
+  }
+
+  function pinProgress() {
+    if (!view || !view.pinned || !view.travel) return 0;
+    return clamp(-pin.getBoundingClientRect().top / view.travel, 0, 1);
+  }
+
+  function updatePin() {
+    if (!view || !view.pinned || !view.travel) return;
+    var p = pinProgress();
+    var maxScroll = Math.max(0, stage.scrollWidth - stage.clientWidth);
+    var target = Math.round(p * maxScroll);
+    if (Math.abs(stage.scrollLeft - target) > 1) stage.scrollLeft = target;
+    if (p > 0.015 && !hasScrolled) {
+      hasScrolled = true;
+      if (scrollNote) scrollNote.classList.add('is-gone');
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Scroll rail, edges
+   * ------------------------------------------------------------------ */
+
+  function updateRail() {
+    if (!view) return;
+    var sw = stage.scrollWidth || 1;
+    var cw = stage.clientWidth;
+    var widthPct = Math.min(100, (cw / sw) * 100);
+    railWin.style.width = widthPct.toFixed(3) + '%';
+    railWin.style.left = Math.min(100 - widthPct, (stage.scrollLeft / sw) * 100).toFixed(3) + '%';
+  }
+
+  function updateEdges() {
+    var max = stage.scrollWidth - stage.clientWidth;
+    edgeR.classList.toggle('is-off', stage.scrollLeft >= max - 4);
+    rail.classList.toggle('is-off', max <= 4);
+  }
+
+  var scrollRaf = null;
+  stage.addEventListener('scroll', function () {
+    if (!hasScrolled && stage.scrollLeft > 10) {
+      hasScrolled = true;
+      if (scrollNote) scrollNote.classList.add('is-gone');
+    }
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(function () {
+      scrollRaf = null;
+      updateRail();
+      updateEdges();
+      updateReveals();
+      updateScale();
+    });
+  }, { passive: true });
+
+  /* while the chart holds the screen, page scroll is what moves the timeline */
+  var pageRaf = null;
+  window.addEventListener('scroll', function () {
+    if (pageRaf) return;
+    pageRaf = requestAnimationFrame(function () {
+      pageRaf = null;
+      updatePin();
+    });
+  }, { passive: true });
+
+  /* ------------------------------------------------------------------ *
+   *  Reader + selection
+   * ------------------------------------------------------------------ */
+
+  function paintSelection() {
+    var i = state.selected;
+    Array.prototype.forEach.call(document.querySelectorAll('.bubble'), function (el) {
+      el.classList.toggle('is-active', +el.dataset.i === i);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dot]'), function (el) {
+      el.classList.toggle('is-active', +el.dataset.dot === i);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-leader]'), function (el) {
+      el.classList.toggle('is-active', +el.dataset.leader === i);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.event-card'), function (el) {
+      el.classList.toggle('is-active', el.id === 'card-' + i);
+    });
+  }
+
+  function renderReader() {
+    var ev = EVENTS[state.selected];
+    rChip.className = 'chip cat-' + ev.cat;
+    rChip.textContent = CATS[ev.cat].label;
+    rDate.textContent = fmtDate(ev.day);
+    rDate.setAttribute('datetime', ev.date);
+    rPrice.textContent = ev.price == null ? 'before the first print' : money(ev.price) + ' that day';
+    rTitle.textContent = ev.title;
+    rBody.textContent = ev.body;
+    rCount.textContent = (state.selected + 1) + ' / ' + EVENTS.length;
+
+    pcChip.className = 'chip cat-' + ev.cat;
+    pcChip.textContent = CATS[ev.cat].label;
+    pcDate.textContent = fmtDate(ev.day);
+    pcTitle.textContent = ev.title;
+    pcBody.textContent = ev.body;
+  }
+
+  function showPinCard() {
+    if (pinCard && view && !view.mobile) pinCard.classList.add('is-on');
+  }
+
+  function select(i) {
+    state.selected = ((i % EVENTS.length) + EVENTS.length) % EVENTS.length;
+    renderReader();
+    paintSelection();
+  }
+
+  function revealSelected() {
+    var i = state.selected;
+    revealEvent(i, true);
+    var el = stage.querySelector('.bubble[data-i="' + i + '"]') || stage.querySelector('[data-dot="' + i + '"]');
+    if (!el) return;
+    var left, width;
+    if (el.classList.contains('bubble')) {
+      left = parseFloat(el.style.left);
+      width = parseFloat(el.style.width);
+    } else {
+      left = parseFloat(el.getAttribute('cx')) - 20;
+      width = 40;
+    }
+    var maxScroll = Math.max(1, stage.scrollWidth - stage.clientWidth);
+    var target = clamp(left + width / 2 - stage.clientWidth / 2, 0, maxScroll);
+    var pinRect = pin.getBoundingClientRect();
+    var chartOnScreen = pinRect.top <= 0 && pinRect.bottom >= window.innerHeight * 0.65;
+    if (view && view.pinned && view.travel && chartOnScreen) {
+      window.scrollTo({
+        top: window.scrollY + pinRect.top + (target / maxScroll) * view.travel,
+        behavior: 'smooth'
+      });
+    } else {
+      stage.scrollTo({ left: target, behavior: 'smooth' });
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Live price
+   * ------------------------------------------------------------------ */
+
+  var LIVE_URL = 'https://api.coingecko.com/api/v3/simple/price?ids=monero&vs_currencies=usd&include_24hr_change=true';
+
+  function paintLive(ok) {
+    var live = state.live;
+    if (ok && live) {
+      livePriceEl.textContent = money(live.price);
+      liveChangeEl.textContent = (live.change >= 0 ? '+' : '') + live.change.toFixed(2) + '% \u00b7 24h';
+      liveChangeEl.className = 't-change ' + (live.change >= 0 ? 'up' : 'down');
+      liveStampEl.textContent = 'live \u00b7 CoinGecko \u00b7 ' + live.at.toISOString().slice(11, 16) + ' UTC';
+      liveDot.className = 'pulse is-live';
+    } else {
+      livePriceEl.textContent = money(lastPrice);
+      liveChangeEl.textContent = '';
+      liveChangeEl.className = 't-change';
+      liveStampEl.textContent = 'live feed unavailable \u00b7 showing ' + fmtDate(lastDay) + ' close';
+      liveDot.className = 'pulse is-offline';
+    }
+    paintStats();
+  }
+
+  function paintStats() {
+    var ath = series[0], atl = series[0];
+    for (var i = 1; i < series.length; i++) {
+      if (series[i][1] > ath[1]) ath = series[i];
+      if (series[i][1] < atl[1]) atl = series[i];
+    }
+    statAth.textContent = money(ath[1]) + ' \u00b7 ' + fmtDate(ath[0]);
+    statAtl.textContent = money(atl[1]) + ' \u00b7 ' + fmtDate(atl[0]);
+    var now = state.live && state.live.price ? state.live.price : lastPrice;
+    statMult.textContent = '\u00d7' + Math.round(now / firstPrice()).toLocaleString('en-US');
+  }
+
+  function pullLive() {
+    if (!window.fetch) { paintLive(false); return; }
+    fetch(LIVE_URL, { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var m = data && data.monero;
+        if (!m || typeof m.usd !== 'number') throw new Error('bad payload');
+        state.live = { price: m.usd, change: typeof m.usd_24h_change === 'number' ? m.usd_24h_change : 0, at: new Date() };
+        paintLive(true);
+      })
+      .catch(function () { paintLive(false); });
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Interactions
+   * ------------------------------------------------------------------ */
+
+  function setHot(i, on) {
+    Array.prototype.forEach.call(stage.querySelectorAll('[data-dot="' + i + '"], [data-leader="' + i + '"]'), function (el) {
+      el.classList.toggle('is-hot', on);
+    });
+  }
+
+  function hideCross() {
+    if (!view || !view.cross) return;
+    view.cross.classList.remove('is-on');
+    if (view.tip) view.tip.classList.remove('is-on');
+  }
+
+  stage.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0 || (e.target.closest && e.target.closest('.bubble'))) return;
+    drag.active = true;
+    drag.moved = false;
+    drag.startX = e.clientX;
+    drag.startScroll = view && view.pinned ? window.scrollY : stage.scrollLeft;
+    drag.pinned = !!(view && view.pinned);
+    stage.classList.add('is-dragging');
+  });
+
+  window.addEventListener('pointermove', function (e) {
+    if (!drag.active) return;
+    var dx = e.clientX - drag.startX;
+    if (Math.abs(dx) > 4) drag.moved = true;
+    if (!drag.moved) return;
+    if (drag.pinned) window.scrollTo(0, Math.max(0, drag.startScroll - dx));
+    else stage.scrollLeft = drag.startScroll - dx;
+  });
+
+  window.addEventListener('pointerup', function () {
+    if (!drag.active) return;
+    drag.active = false;
+    stage.classList.remove('is-dragging');
+  });
+
+  stage.addEventListener('pointermove', function (e) {
+    if (!view || view.mobile || !view.cross || drag.moved) return;
+    var r = stage.getBoundingClientRect();
+    var px = e.clientX - r.left + stage.scrollLeft;
+    var py = e.clientY - r.top;
+    if (px < view.padL || px > view.totalW - view.padR || py < view.plotTop || py > view.plotBottom) {
+      hideCross();
+      return;
+    }
+    var day = Math.round(view.d0 + (px - view.padL) / view.ppd);
+    var price = priceAt(day);
+    if (price == null) { hideCross(); return; }
+
+    var cx = view.xOf(day), cy = view.yOf(price);
+    view.cross.classList.add('is-on');
+    view.crossLine.setAttribute('x1', cx);
+    view.crossLine.setAttribute('x2', cx);
+    view.crossDot.setAttribute('cx', cx);
+    view.crossDot.setAttribute('cy', cy);
+    view.tip.textContent = fmtDate(day) + '  \u00b7  ' + money(price);
+    view.tip.style.left = cx + 'px';
+    view.tip.style.top = cy + 'px';
+    view.tip.classList.add('is-on');
+  });
+
+  stage.addEventListener('pointerleave', hideCross);
+
+  stage.addEventListener('pointerover', function (e) {
+    var b = e.target.closest ? e.target.closest('.bubble') : null;
+    if (b) setHot(+b.dataset.i, true);
+  });
+
+  stage.addEventListener('pointerout', function (e) {
+    var b = e.target.closest ? e.target.closest('.bubble') : null;
+    if (b) setHot(+b.dataset.i, false);
+  });
+
+  stage.addEventListener('click', function (e) {
+    if (drag.moved) { drag.moved = false; return; }
+
+    var b = e.target.closest ? e.target.closest('.bubble') : null;
+    if (b) { select(+b.dataset.i); showPinCard(); return; }
+
+    var d = e.target.closest ? e.target.closest('[data-dot]') : null;
+    if (d) {
+      select(+d.dataset.dot);
+      showPinCard();
+      if (chartWrap.classList.contains('is-mobile')) {
+        var card = document.getElementById('card-' + state.selected);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  });
+
+  stage.addEventListener('keydown', function (e) {
+    var pinned = !!(view && view.pinned);
+    var step = Math.max(120, stage.clientWidth * 0.35);
+    var pageStep = window.innerHeight * 0.55;
+    if (e.key === 'ArrowRight') {
+      if (pinned) window.scrollBy({ top: pageStep, behavior: 'smooth' });
+      else stage.scrollLeft += step;
+      e.preventDefault();
+    }
+    if (e.key === 'ArrowLeft') {
+      if (pinned) window.scrollBy({ top: -pageStep, behavior: 'smooth' });
+      else stage.scrollLeft -= step;
+      e.preventDefault();
+    }
+    if (e.key === 'Home') {
+      if (pinned) window.scrollTo({ top: window.scrollY + pin.getBoundingClientRect().top, behavior: 'smooth' });
+      else stage.scrollTo({ left: 0, behavior: 'smooth' });
+      e.preventDefault();
+    }
+    if (e.key === 'End') {
+      if (pinned) window.scrollTo({ top: window.scrollY + pin.getBoundingClientRect().top + (view.travel || 0), behavior: 'smooth' });
+      else stage.scrollTo({ left: stage.scrollWidth, behavior: 'smooth' });
+      e.preventDefault();
+    }
+  });
+
+  rPrev.addEventListener('click', function () { select(state.selected - 1); revealSelected(); });
+  rNext.addEventListener('click', function () { select(state.selected + 1); revealSelected(); });
+
+  if (pcClose) {
+    pcClose.addEventListener('click', function () { pinCard.classList.remove('is-on'); });
+  }
+
+  window.addEventListener('keydown', function (e) {
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight' && e.altKey) { select(state.selected + 1); revealSelected(); }
+    if (e.key === 'ArrowLeft' && e.altKey) { select(state.selected - 1); revealSelected(); }
+  });
+
+  /* ------------------------------------------------------------------ *
+   *  Mobile list
+   * ------------------------------------------------------------------ */
+
+  listHost.innerHTML = EVENTS.map(function (ev, i) {
+    return '<article class="event-card cat-' + ev.cat + (i === state.selected ? ' is-active' : '') + '" id="card-' + i + '">' +
+      '<span class="node" aria-hidden="true"></span>' +
+      '<div>' +
+        '<p class="ev-meta"><span class="chip">' + CATS[ev.cat].label + '</span>' +
+        '<time datetime="' + ev.date + '">' + fmtDate(ev.day) + '</time>' +
+        (ev.price == null ? '' : '<span class="ev-price">' + money(ev.price) + '</span>') +
+        '</p>' +
+        '<h3>' + esc(ev.title) + '</h3>' +
+        '<p>' + esc(ev.body) + '</p>' +
+      '</div>' +
+    '</article>';
+  }).join('');
+
+  listHost.addEventListener('click', function (e) {
+    var card = e.target.closest ? e.target.closest('.event-card') : null;
+    if (!card) return;
+    select(+card.id.slice(5));
+  });
+
+  /* ------------------------------------------------------------------ *
+   *  Boot
+   * ------------------------------------------------------------------ */
+
+  renderReader();
+  draw();
+  paintLive(false);
+  pullLive();
+  setInterval(pullLive, 60000);
+
+  var resizeTimer = null;
+  var lastWidth = Math.round(chartWrap.clientWidth);
+  var lastHeight = window.innerHeight;
+
+  window.addEventListener('resize', function () {
+    if (Math.abs(window.innerHeight - lastHeight) < 80) {
+      if (view && view.pinned) { setPinGeometry(); updatePin(); }
+      return;
+    }
+    lastHeight = window.innerHeight;
+    if (view && view.pinned) draw();
+  });
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () {
+      // only a width change needs a rebuild; taller reader text must not wipe the chart
+      if (Math.round(chartWrap.clientWidth) === lastWidth) return;
+      if (resizeTimer) cancelAnimationFrame(resizeTimer);
+      resizeTimer = requestAnimationFrame(function () {
+        lastWidth = Math.round(chartWrap.clientWidth);
+        draw();
+      });
+    }).observe(chartWrap);
+  } else {
+    window.addEventListener('resize', draw);
+  }
+})();
