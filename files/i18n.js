@@ -19,6 +19,9 @@
     },
     ui: {
       langLabel: 'Language',
+      shareLabel: 'Share',
+      shareCopied: 'Link copied',
+      shareTitle: 'Copy the link to this page, with its preview card',
       heroNote: 'A price history of Monero, from May 2014 to today',
       heroH1a: 'The price of ',
       heroH1em: 'privacy',
@@ -150,7 +153,27 @@
     });
   }
 
+  function resolve(tag) {
+    tag = String(tag || '').toLowerCase();
+    if (ALIASES[tag] && STORE[ALIASES[tag]]) return ALIASES[tag];
+    var base = tag.split('-')[0];
+    if (ALIASES[base] && STORE[ALIASES[base]]) return ALIASES[base];
+    return null;
+  }
+
+  /* A shared link carries its language (?lang=es, or XMR_LANG_DEFAULT when the
+     Worker served that version), and that beats the browser's own setting. */
+  function fromLink() {
+    var tag = null;
+    try { tag = new URLSearchParams(location.search).get('lang'); } catch (e) { tag = null; }
+    if (!tag) tag = window.XMR_LANG_DEFAULT || null;
+    return tag ? resolve(tag) : null;
+  }
+
   function detect() {
+    var asked = fromLink();
+    if (asked) return asked;
+
     var stored = null;
     try { stored = localStorage.getItem('xmr-lang'); } catch (e) { /* private mode */ }
     if (stored && STORE[stored]) return stored;
@@ -160,12 +183,20 @@
       : [navigator.language || 'en'];
 
     for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      if (ALIASES[tag] && STORE[ALIASES[tag]]) return ALIASES[tag];
-      var base = tag.split('-')[0];
-      if (ALIASES[base] && STORE[ALIASES[base]]) return ALIASES[base];
+      var hit = resolve(list[i]);
+      if (hit) return hit;
     }
     return 'en';
+  }
+
+  /* keep the address bar honest: /?lang=es is what a shared card points at */
+  function syncUrl(code) {
+    try {
+      var u = new URL(location.href);
+      if (code === 'en') u.searchParams.delete('lang');
+      else u.searchParams.set('lang', code);
+      history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash);
+    } catch (e) { /* older browser or a sandboxed frame */ }
   }
 
   var api = {
@@ -198,6 +229,7 @@
       try { localStorage.setItem('xmr-lang', code); } catch (e) { /* private mode */ }
 
       if (!silent) {
+        syncUrl(code);
         for (var i = 0; i < listeners.length; i++) listeners[i](code);
       }
     }

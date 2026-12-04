@@ -6,6 +6,9 @@ window.XMR_LOCALES.it = {
   },
   ui: {
     langLabel: 'Lingua',
+    shareLabel: 'Condividi',
+    shareCopied: 'Link copiato',
+    shareTitle: 'Copia il link a questa pagina, con la sua anteprima',
     heroNote: 'La storia del prezzo di Monero, da maggio 2014 a oggi',
     heroH1a: 'Il prezzo della ',
     heroH1em: 'privacy',

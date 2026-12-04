@@ -6,6 +6,9 @@ window.XMR_LOCALES.pt = {
   },
   ui: {
     langLabel: 'Idioma',
+    shareLabel: 'Partilhar',
+    shareCopied: 'Ligação copiada',
+    shareTitle: 'Copia a ligação para esta página, com o seu cartão de pré-visualização',
     heroNote: 'Uma história do preço do Monero, de maio de 2014 até hoje',
     heroH1a: 'O preço da ',
     heroH1em: 'privacidade',

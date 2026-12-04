@@ -10,6 +10,9 @@ window.XMR_LOCALES.ca = {
 
   ui: {
     langLabel: 'Idioma',
+    shareLabel: 'Comparteix',
+    shareCopied: 'Enllaç copiat',
+    shareTitle: 'Copia l’enllaç a esta pàgina, amb la seua targeta de previsualització',
     heroNote: 'Una història del preu de Monero, de maig de 2014 fins a hui',
     heroH1a: 'El preu de la ',
     heroH1em: 'privadesa',

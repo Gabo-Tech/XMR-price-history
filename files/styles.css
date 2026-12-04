@@ -901,7 +901,9 @@ h1 em {
 
 .hero-top {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 18px;
 }
 
@@ -963,6 +965,53 @@ h1 em {
   transform: rotate(45deg);
   color: var(--faint);
   pointer-events: none;
+}
+
+/* ---------- share: copy the link, preview card included ---------- */
+
+.share {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px 5px 9px;
+  background: transparent;
+  border: 1px solid var(--hair);
+  border-radius: 2px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.share-ico {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.share:hover,
+.share:focus-visible {
+  color: var(--line);
+  border-color: var(--line);
+  outline: none;
+}
+
+.share.is-done {
+  color: var(--line);
+  border-color: var(--line);
+  background: rgba(255, 106, 31, 0.08);
+}
+
+@media (max-width: 420px) {
+  .share { letter-spacing: 0.1em; }
 }
 
 /* the invisible ring that makes a dot tappable on a phone */

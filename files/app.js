@@ -181,6 +181,87 @@
   });
 
   /* ------------------------------------------------------------------ *
+   *  Keeping the series current
+   *
+   *  price-data.js is a file, so it stops on the day it was built. The
+   *  Worker hands back the latest Bitfinex daily candles at /api/series and
+   *  anything newer than the file is appended here, so the line ends on the
+   *  latest close without anyone rebuilding the file.
+   * ------------------------------------------------------------------ */
+
+  var TAIL_URL = '/api/series?days=45';
+  var TAIL_EVERY = 10 * 60 * 1000;
+  var tailAt = 0;
+
+  function roundClose(p) {
+    return p >= 100 ? Math.round(p * 10) / 10 : p >= 1 ? Math.round(p * 100) / 100 : Math.round(p * 10000) / 10000;
+  }
+
+  /* everything downstream of the series depends on its last day: the drawn
+     tip, the "today" marker, the stats, the event prices, the scroll width */
+  function afterSeriesChange() {
+    lastDay = series[series.length - 1][0];
+    lastPrice = series[series.length - 1][1];
+
+    EVENTS.forEach(function (ev) {
+      ev.day = dayOf(ev.date);
+      ev.pos = Math.max(ev.day, firstDay);
+      ev.price = priceAt(ev.day);
+      ev.dotPrice = ev.price == null ? firstPrice() : ev.price;
+    });
+
+    paintStats();
+    paintLive(!!state.liveOk);
+    renderReader();
+    renderList();
+    draw();
+  }
+
+  function mergeCandles(candles) {
+    if (!candles || !candles.length) return;
+
+    var known = {};
+    for (var i = 0; i < series.length; i++) known[series[i][0]] = i;
+
+    var changed = false;
+    candles.slice().sort(function (a, b) { return Number(a[0]) - Number(b[0]); }).forEach(function (row) {
+      if (!row) return;
+      var day = Math.floor(Number(row[0]) / DAY);
+      var close = roundClose(Number(row[1]));
+      if (!isFinite(day) || !(close > 0)) return;
+
+      if (known[day] != null) {
+        if (series[known[day]][1] !== close) { series[known[day]][1] = close; changed = true; }
+        return;
+      }
+
+      /* only ever extend the end: an unknown day in the middle of the history
+         would have to come from a different source, and this one does not */
+      if (day > series[series.length - 1][0]) {
+        series.push([day, close]);
+        known[day] = series.length - 1;
+        changed = true;
+      }
+    });
+
+    if (changed) afterSeriesChange();
+  }
+
+  function pullTail() {
+    if (!window.fetch) return;
+    if (Date.now() - tailAt < 5 * 60 * 1000) return;
+    tailAt = Date.now();
+
+    fetch(TAIL_URL, { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) { mergeCandles((data && data.candles) || []); })
+      .catch(function () { /* the shipped history is still a real history */ });
+  }
+
+  /* ------------------------------------------------------------------ *
    *  DOM
    * ------------------------------------------------------------------ */
 
@@ -1186,6 +1267,8 @@
   pullLive();
   setInterval(pullLive, 60000);
   loadWire();
+  pullTail();
+  setInterval(pullTail, TAIL_EVERY);
 
   var resizeTimer = null;
   var lastWidth = Math.round(chartWrap.clientWidth);
@@ -1212,5 +1295,89 @@
     }).observe(chartWrap);
   } else {
     window.addEventListener('resize', draw);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Share: copy the page link. Paste it anywhere and the preview card
+   *  (og-image.png) comes along with it.
+   * ------------------------------------------------------------------ */
+
+  var shareBtn = document.getElementById('shareBtn');
+  var shareLabel = document.getElementById('shareLabel');
+
+  if (shareBtn && shareLabel) {
+    var shareTimer = null;
+
+    /* The copied link carries the language, so the crawler that unfurls it asks
+       the Worker for that language's card: /?lang=es -> og-image-es.png. */
+    function shareUrlNow() {
+      var base = location.origin + location.pathname;
+      var canonical = document.querySelector('link[rel="canonical"]');
+
+      /* Prefer the canonical address, but never send someone to a different
+         host than the one they are reading (local previews and the like). */
+      if (canonical && canonical.href) {
+        try {
+          if (new URL(canonical.href).origin === location.origin) base = canonical.href;
+        } catch (e) { /* keep the address we are on */ }
+      }
+
+      var code = I18N.code;
+      if (!code || code === 'en') return base;
+      return base + (base.indexOf('?') < 0 ? '?' : '&') + 'lang=' + code;
+    }
+
+    function legacyCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok ? Promise.resolve() : Promise.reject(new Error('copy failed'));
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(function () {
+          return legacyCopy(text);
+        });
+      }
+      return legacyCopy(text);
+    }
+
+    function settle(done) {
+      shareBtn.classList.toggle('is-done', done);
+      shareLabel.textContent = I18N.t(done ? 'ui.shareCopied' : 'ui.shareLabel');
+      if (shareTimer) clearTimeout(shareTimer);
+      if (done) {
+        shareTimer = setTimeout(function () {
+          shareBtn.classList.remove('is-done');
+          shareLabel.textContent = I18N.t('ui.shareLabel');
+        }, 2400);
+      }
+    }
+
+    shareBtn.addEventListener('click', function () {
+      var url = shareUrlNow();
+      copyText(url).then(function () {
+        settle(true);
+      }).catch(function () {
+        settle(false);
+        window.prompt(I18N.t('ui.shareTitle'), url);
+      });
+    });
+
+    /* A language switch rewrites the label, so drop the "copied" state with it. */
+    I18N.onChange(function () {
+      if (shareTimer) { clearTimeout(shareTimer); shareTimer = null; }
+      shareBtn.classList.remove('is-done');
+      shareLabel.textContent = I18N.t('ui.shareLabel');
+    });
   }
 })();

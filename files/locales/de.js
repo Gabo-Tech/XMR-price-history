@@ -7,6 +7,9 @@ window.XMR_LOCALES.de = {
   },
   ui: {
     langLabel: 'Sprache',
+    shareLabel: 'Teilen',
+    shareCopied: 'Link kopiert',
+    shareTitle: 'Kopiere den Link zu dieser Seite, mit ihrer Vorschaukarte',
     heroNote: 'Eine Preisgeschichte von Monero, von Mai 2014 bis heute',
     heroH1a: 'Der Preis der ',
     heroH1em: 'Privatheit',

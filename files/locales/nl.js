@@ -6,6 +6,9 @@ window.XMR_LOCALES.nl = {
   },
   ui: {
     langLabel: 'Taal',
+    shareLabel: 'Delen',
+    shareCopied: 'Link gekopieerd',
+    shareTitle: 'Kopieer de link naar deze pagina, met de voorbeeldkaart',
     heroNote: 'Een prijsgeschiedenis van Monero, van mei 2014 tot vandaag',
     heroH1a: 'De prijs van ',
     heroH1em: 'privacy',
