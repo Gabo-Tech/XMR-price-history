@@ -770,6 +770,32 @@ h1 em {
   color: var(--faint);
 }
 
+.foot .foot-credit {
+  margin: 26px 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.foot-credit .heart {
+  color: var(--line);
+  font-size: 12px;
+  padding: 0 1px;
+}
+.foot-credit a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--hair);
+  padding-bottom: 1px;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+.foot-credit a:hover,
+.foot-credit a:focus-visible {
+  color: var(--line);
+  border-color: var(--line);
+}
+
 .noscript {
   position: fixed;
   bottom: 16px;
