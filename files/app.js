@@ -134,7 +134,7 @@
   var lastDay = series[series.length - 1][0];
   var lastPrice = series[series.length - 1][1];
 
-  var state = { selected: 0, live: null };
+  var state = { selected: 0, live: null, liveOk: false, wire: null };
   var view = null;
   var revealed = {};
   var hasScrolled = false;
@@ -1130,6 +1130,46 @@
    *  Boot
    * ------------------------------------------------------------------ */
 
+  /* ------------------------------------------------------------------ *
+   *  The wire: Monero headlines collected after this timeline ends
+   * ------------------------------------------------------------------ */
+
+  var wireEl = document.getElementById('wire');
+  var wireList = document.getElementById('wireList');
+
+  function renderWire(items) {
+    if (!wireEl || !wireList) return;
+    state.wire = items || [];
+
+    if (!state.wire.length) {
+      wireList.innerHTML = '<li class="wire-empty">' + esc(I18N.t('ui.wireEmpty')) + '</li>';
+      wireEl.hidden = false;
+      return;
+    }
+
+    wireList.innerHTML = state.wire.map(function (it) {
+      var day = Math.floor((it.date || Date.now()) / DAY);
+      return '<li>' +
+        '<span class="wire-when">' + esc(fmtDate(day)) + '</span>' +
+        '<a class="wire-link" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer">' + esc(it.title) + '</a>' +
+        '<span class="wire-src">' + esc(it.source || '') + '</span>' +
+      '</li>';
+    }).join('');
+
+    wireEl.hidden = false;
+  }
+
+  function loadWire() {
+    if (!window.fetch) return;
+    fetch('/api/wire', { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) { renderWire((data && data.items) || []); })
+      .catch(function () { renderWire([]); });
+  }
+
   /* Switching language re-renders every piece of generated copy, keeping the
      reader on the same event and the chart on the same day. */
   I18N.onChange(function () {
@@ -1137,6 +1177,7 @@
     renderReader();
     draw();
     paintLive(!!state.liveOk);
+    if (state.wire) renderWire(state.wire);
   });
 
   renderReader();
@@ -1144,6 +1185,7 @@
   paintLive(false);
   pullLive();
   setInterval(pullLive, 60000);
+  loadWire();
 
   var resizeTimer = null;
   var lastWidth = Math.round(chartWrap.clientWidth);

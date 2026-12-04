@@ -41,6 +41,11 @@ window.XMR_LOCALES.es = {
     madeWith: 'Hecho con ♥ por',
     noscript: 'Esta cronología se dibuja con JavaScript, así que necesita que esté activado.',
 
+    wireKicker: 'El cable',
+    wireTitle: 'Después de esta cronología',
+    wireNote: 'Titulares sobre Monero recogidos de fuentes públicas, del más reciente al más antiguo. La línea de arriba sigue siendo una historia escrita a mano; este cable la continúa.',
+    wireEmpty: 'El cable está en silencio ahora mismo. Vuelve en unos minutos.',
+
     cat: {
       protocol: 'Protocolo',
       price: 'Precio',

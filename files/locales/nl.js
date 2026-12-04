@@ -41,6 +41,11 @@ window.XMR_LOCALES.nl = {
     madeWith: 'Gemaakt met \u2665 door',
     noscript: 'Deze tijdlijn tekent zichzelf met JavaScript, dus dat moet aan staan.',
 
+    wireKicker: 'De telex',
+    wireTitle: 'Na deze tijdlijn',
+    wireNote: 'Monero-koppen uit openbare feeds, nieuwste eerst. De tijdlijn hierboven blijft een met de hand geschreven geschiedenis; deze telex gaat ermee verder.',
+    wireEmpty: 'De telex is nu stil. Kom over een paar minuten terug.',
+
     cat: {
       protocol: 'Protocol',
       price: 'Prijs',

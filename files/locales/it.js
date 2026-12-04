@@ -41,6 +41,11 @@ window.XMR_LOCALES.it = {
     madeWith: 'Fatto con \u2665 da',
     noscript: 'Questa linea del tempo si disegna con JavaScript: serve attivarlo.',
 
+    wireKicker: 'Il telegrafo',
+    wireTitle: 'Dopo questa cronologia',
+    wireNote: 'Titoli su Monero raccolti da fonti pubbliche, dal più recente al più vecchio. La linea qui sopra resta una storia scritta a mano; questo telegrafo la continua.',
+    wireEmpty: 'Al momento il telegrafo tace. Torna tra qualche minuto.',
+
     cat: {
       protocol: 'Protocollo',
       price: 'Prezzo',

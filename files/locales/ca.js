@@ -45,6 +45,11 @@ window.XMR_LOCALES.ca = {
     madeWith: 'Fet amb \u2665 per',
     noscript: 'Esta línia temporal es dibuixa amb JavaScript, així que cal tindre\u2019l activat.',
 
+    wireKicker: 'El fil',
+    wireTitle: 'Després d’esta cronologia',
+    wireNote: 'Titulars sobre Monero recollits de fonts públiques, del més recent al més antic. La línia de dalt continua sent una història escrita a mà; este fil la continua.',
+    wireEmpty: 'El fil està en silenci ara mateix. Torna d’ací a uns minuts.',
+
     cat: {
       protocol: 'Protocol',
       price: 'Preu',

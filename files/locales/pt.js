@@ -41,6 +41,11 @@ window.XMR_LOCALES.pt = {
     madeWith: 'Feito com ♥ por',
     noscript: 'Esta linha temporal desenha-se com JavaScript, por isso precisa que este esteja ativado.',
 
+    wireKicker: 'O teletipo',
+    wireTitle: 'Depois desta cronologia',
+    wireNote: 'Manchetes sobre Monero recolhidas de fontes públicas, das mais recentes para as mais antigas. A linha acima continua a ser uma história escrita à mão; este teletipo dá-lhe seguimento.',
+    wireEmpty: 'O teletipo está em silêncio agora. Volta daqui a uns minutos.',
+
     cat: {
       protocol: 'Protocolo',
       price: 'Preço',

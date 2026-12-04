@@ -42,6 +42,11 @@ window.XMR_LOCALES.de = {
     madeWith: 'Mit \u2665 gemacht von',
     noscript: 'Dieser Zeitstrahl zeichnet sich mit JavaScript, es muss also aktiviert sein.',
 
+    wireKicker: 'Der Ticker',
+    wireTitle: 'Nach dieser Zeitleiste',
+    wireNote: 'Monero-Schlagzeilen aus öffentlichen Feeds, neueste zuerst. Die Zeitleiste oben bleibt eine von Hand geschriebene Geschichte; dieser Ticker führt sie weiter.',
+    wireEmpty: 'Der Ticker schweigt gerade. Schau in ein paar Minuten wieder vorbei.',
+
     cat: {
       protocol: 'Protokoll',
       price: 'Preis',

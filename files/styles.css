@@ -796,6 +796,107 @@ h1 em {
   border-color: var(--line);
 }
 
+/* ---------- the wire: headlines after the timeline ---------- */
+
+.wire {
+  margin-top: 64px;
+  padding-top: 26px;
+  border-top: 1px solid var(--hair-soft);
+}
+
+.wire[hidden] { display: none; }
+
+.wire-kicker {
+  margin: 0 0 8px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--line);
+}
+
+.wire h2 {
+  margin: 0 0 6px;
+  font-size: clamp(23px, 2.2vw, 29px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.wire-note {
+  margin: 0 0 18px;
+  max-width: 70ch;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.75;
+  color: var(--faint);
+}
+
+.wire-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hair-soft);
+}
+
+.wire-list li {
+  display: grid;
+  grid-template-columns: 108px 1fr auto;
+  gap: 18px;
+  align-items: baseline;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--hair-soft);
+}
+
+.wire-when {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.wire-link {
+  color: var(--ink-soft);
+  font-size: 16.5px;
+  line-height: 1.35;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.wire-link:hover,
+.wire-link:focus-visible {
+  color: var(--line);
+  border-color: var(--line);
+  outline: none;
+}
+
+.wire-src {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.wire-list .wire-empty {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--faint);
+  padding: 14px 0;
+}
+
+@media (max-width: 620px) {
+  .wire-list li {
+    grid-template-columns: 82px 1fr;
+    gap: 12px;
+  }
+  .wire-link { font-size: 15px; }
+  .wire-src { display: none; }
+}
+
 /* ---------- language ---------- */
 
 .hero-top {

@@ -54,6 +54,11 @@
       madeWith: 'Made with \u2665 by',
       noscript: 'This timeline draws itself with JavaScript, so it needs it enabled.',
 
+      wireKicker: 'The wire',
+      wireTitle: 'After this timeline',
+      wireNote: 'Monero headlines collected from public feeds, newest first. The timeline above stays a hand-written history; this wire keeps it going.',
+      wireEmpty: 'The wire is quiet right now. Come back in a few minutes.',
+
       cat: {
         protocol: 'Protocol',
         price: 'Price',
