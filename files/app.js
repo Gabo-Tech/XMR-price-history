@@ -189,6 +189,7 @@
   var yaxis = document.getElementById('yaxis');
   var railWin = document.getElementById('railWin');
   var rail = document.getElementById('rail');
+  var yearGhost = document.getElementById('yearGhost');
   var edgeR = document.getElementById('edgeR');
   var scrollNote = document.getElementById('scrollNote');
   var liveDot = document.getElementById('liveDot');
@@ -254,11 +255,13 @@
 
     updateReveals();
     updateRail();
+    buildRailMap();
+    updateGhostYear();
     updateEdges();
   }
 
   function buildChart(W, mobile, pinned) {
-    var padL = mobile ? 44 : 58;
+    var padL = mobile ? 46 : 56;
     var padR = 44;
     var visibleDays = mobile ? 200 : 365;
     var ppd = (W - padL - padR) / visibleDays;
@@ -267,7 +270,7 @@
     var xOf = function (d) { return padL + (d - d0) * ppd; };
     var totalW = Math.ceil(xOf(d1) + padR);
 
-    var BW = 170, BH = 68, GAPX = 14, LANE = 76;
+    var BW = 184, BH = 60, GAPX = 18, LANE = 68;
     var midPrice = Math.pow(10, (LOG_MIN + LOG_MAX) / 2);
 
     var lanes = { top: [], bottom: [] };
@@ -332,6 +335,9 @@
     out.push('<linearGradient id="areaFill" x1="0" y1="' + plotTop + '" x2="0" y2="' + plotBottom + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff6a1a" stop-opacity="0.24"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></linearGradient>');
     out.push('<clipPath id="plotClip"><rect x="0" y="' + plotTop + '" width="' + totalW + '" height="' + plotH + '"/></clipPath>');
     out.push('</defs>');
+
+    /* the ledger's left margin */
+    out.push('<line class="rule-v" x1="' + (padL - 12) + '" y1="' + plotTop + '" x2="' + (padL - 12) + '" y2="' + plotBottom + '"/>');
 
     /* horizontal price grid: repositioned whenever the scale refits */
     var gridLines = mobile ? 8 : 14;
@@ -402,7 +408,6 @@
         ' aria-label="' + esc(fmtDate(b.ev.day) + ': ' + b.ev.title) + '">' +
         '<span class="b-meta"><i></i>' + esc(fmtDate(b.ev.day)) + '</span>' +
         '<span class="b-title">' + esc(b.ev.title) + '</span>' +
-        '<span class="b-tail" style="left:' + (anchorX - b.left - 5).toFixed(1) + 'px"></span>' +
         '</button>'
       );
     });
@@ -642,6 +647,12 @@
 
     view.bubbles.forEach(function (b) { maybe(b.i, b.left + b.w / 2); });
     view.eventX.forEach(function (ev) { maybe(ev.i, ev.x); });
+
+    /* a note the timeline has already passed does not cling to the left edge */
+    view.bubbles.forEach(function (b) {
+      var el = stage.querySelector('.bubble[data-i="' + b.i + '"]');
+      if (el) el.style.visibility = b.left + b.w < stage.scrollLeft + 4 ? 'hidden' : '';
+    });
   }
 
   /* ------------------------------------------------------------------ *
@@ -693,6 +704,87 @@
     railWin.style.left = Math.min(100 - widthPct, (stage.scrollLeft / sw) * 100).toFixed(3) + '%';
   }
 
+  /* the twelve-year strip under the chart: the whole line, the years, the events,
+     and a bracket for the window you are looking at */
+  var ghostYear = null;
+
+  function buildRailMap() {
+    if (!view || !rail) return;
+    var rw = Math.round(rail.clientWidth || 0);
+    var rh = Math.round(rail.clientHeight || 0);
+    if (!rw || !rh) return;
+
+    var top = 2;
+    var padB = 13;
+    var h = Math.max(8, rh - top - padB);
+    var d0 = firstDay, d1 = lastDay + 12;
+    var xOfDay = function (d) { return clamp((d - d0) / (d1 - d0), 0, 1) * rw; };
+    var yOfP = function (p) {
+      var t = (Math.log10(Math.max(p, 0.05)) - LOG_MIN) / (LOG_MAX - LOG_MIN);
+      return top + h - t * h;
+    };
+
+    var path = '';
+    for (var i = 0; i < series.length; i += 3) {
+      path += (path ? 'L' : 'M') + xOfDay(series[i][0]).toFixed(1) + ',' + yOfP(series[i][1]).toFixed(1);
+    }
+    var base = top + h;
+    var area = path + 'L' + xOfDay(lastDay).toFixed(1) + ',' + base + 'L0,' + base + 'Z';
+
+    var p = [];
+    p.push('<svg class="rail-map" width="' + rw + '" height="' + rh + '" viewBox="0 0 ' + rw + ' ' + rh + '" aria-hidden="true">');
+    p.push('<line class="rail-base" x1="0" y1="' + (base + 0.5) + '" x2="' + rw + '" y2="' + (base + 0.5) + '"/>');
+    p.push('<path class="rail-area" d="' + area + '"/>');
+    p.push('<path class="rail-line" d="' + path + '"/>');
+    EVENTS.forEach(function (ev) {
+      var x = xOfDay(ev.pos).toFixed(1);
+      p.push('<line class="rail-ev" x1="' + x + '" y1="' + base + '" x2="' + x + '" y2="' + (base + 4) + '"/>');
+    });
+    for (var yr = 2014; yr <= 2026; yr++) {
+      if (yr % 3 !== 0 && yr !== 2014 && yr !== 2026) continue;
+      var xd = xOfDay(dayOf(yr + '-01-01'));
+      if (xd < 5 || xd > rw - 5) continue;
+      p.push('<text class="rail-year" x="' + xd.toFixed(1) + '" y="' + (rh - 3) + '">' + yr + '</text>');
+    }
+    p.push('</svg>');
+    rail.innerHTML = p.join('');
+    rail.appendChild(railWin);
+  }
+
+  function updateGhostYear() {
+    if (!view || !yearGhost) return;
+    var centre = view.d0 + (stage.scrollLeft + stage.clientWidth / 2 - view.padL) / view.ppd;
+    var yr = new Date(centre * DAY).getUTCFullYear();
+    if (yr !== ghostYear) {
+      ghostYear = yr;
+      yearGhost.textContent = String(yr);
+    }
+  }
+
+  /* clicking the strip jumps the timeline to that point */
+  rail.addEventListener('click', function (e) {
+    if (!view) return;
+    var r = rail.getBoundingClientRect();
+    var f = clamp((e.clientX - r.left) / r.width, 0, 1);
+    var maxScroll = Math.max(0, stage.scrollWidth - stage.clientWidth);
+    if (view.pinned && view.travel) {
+      window.scrollTo({
+        top: window.scrollY + pin.getBoundingClientRect().top + f * view.travel,
+        behavior: 'smooth'
+      });
+    } else {
+      stage.scrollTo({ left: f * maxScroll, behavior: 'smooth' });
+    }
+  });
+
+  rail.addEventListener('keydown', function (e) {
+    if (!view || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault();
+    var step = (e.key === 'ArrowLeft' ? -1 : 1) * (view.pinned && view.travel ? view.travel / 24 : stage.clientWidth * 0.5);
+    if (view.pinned && view.travel) window.scrollBy({ top: step, behavior: 'smooth' });
+    else stage.scrollBy({ left: step, behavior: 'smooth' });
+  });
+
   function updateEdges() {
     var max = stage.scrollWidth - stage.clientWidth;
     edgeR.classList.toggle('is-off', stage.scrollLeft >= max - 4);
@@ -712,6 +804,7 @@
       updateEdges();
       updateReveals();
       updateScale();
+      updateGhostYear();
     });
   }, { passive: true });
 
@@ -722,6 +815,7 @@
     pageRaf = requestAnimationFrame(function () {
       pageRaf = null;
       updatePin();
+      updateGhostYear();
     });
   }, { passive: true });
 
