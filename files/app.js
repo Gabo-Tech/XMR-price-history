@@ -6,15 +6,21 @@
    * ------------------------------------------------------------------ */
 
   var DAY = 86400000;
-  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var I18N = window.I18N;
 
-  var CATS = {
-    protocol: { label: 'Protocol' },
-    price: { label: 'Price' },
-    exchange: { label: 'Exchange' },
-    research: { label: 'Research' },
-    community: { label: 'Community' }
-  };
+  function catLabel(cat) { return I18N.t('ui.cat.' + cat); }
+
+  /* Event copy lives in English in EVENTS and is overridden by the active
+     language when a translation exists for that date. */
+  function evTitle(i) {
+    var d = I18N.event(EVENTS[i].date);
+    return (d && d.title) || EVENTS[i].title;
+  }
+
+  function evBody(i) {
+    var d = I18N.event(EVENTS[i].date);
+    return (d && d.body) || EVENTS[i].body;
+  }
 
   var EVENTS = [
     {
@@ -139,10 +145,7 @@
     return Math.floor(Date.UTC(+bits[0], +bits[1] - 1, +bits[2]) / DAY);
   }
 
-  function fmtDate(day) {
-    var d = new Date(day * DAY);
-    return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
-  }
+  function fmtDate(day) { return I18N.fmtDate(day); }
 
   function money(p) {
     if (p == null) return '\u2014';
@@ -192,6 +195,8 @@
   var yearGhost = document.getElementById('yearGhost');
   var edgeR = document.getElementById('edgeR');
   var scrollNote = document.getElementById('scrollNote');
+  var scrollText = document.getElementById('scrollText');
+  var readerEl = document.getElementById('reader');
   var liveDot = document.getElementById('liveDot');
   var livePriceEl = document.getElementById('livePrice');
   var liveChangeEl = document.getElementById('liveChange');
@@ -238,6 +243,7 @@
 
     chartWrap.classList.toggle('is-mobile', mobile);
     chartWrap.classList.toggle('is-pinned', pinned);
+    if (scrollText) scrollText.textContent = I18N.t(mobile ? 'ui.swipeNote' : 'ui.keepScrolling');
     stage.innerHTML = '';
     revealed = {};
     view = buildChart(W, mobile, pinned);
@@ -329,7 +335,7 @@
     };
 
     var out = [];
-    out.push('<svg class="chart-svg" viewBox="0 0 ' + totalW + ' ' + totalH + '" width="' + totalW + '" height="' + totalH + '" role="img" aria-label="Monero price from 2014 to today, one year per screen, with ' + EVENTS.length + ' annotated events">');
+    out.push('<svg class="chart-svg" viewBox="0 0 ' + totalW + ' ' + totalH + '" width="' + totalW + '" height="' + totalH + '" role="img" aria-label="' + esc(I18N.t('ui.chartAria', { n: EVENTS.length })) + '">');
     out.push('<defs>');
     out.push('<linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb066"/><stop offset="0.55" stop-color="#ff7a2f"/><stop offset="1" stop-color="#ff4d00"/></linearGradient>');
     out.push('<linearGradient id="areaFill" x1="0" y1="' + plotTop + '" x2="0" y2="' + plotBottom + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff6a1a" stop-opacity="0.24"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></linearGradient>');
@@ -357,7 +363,7 @@
         if (jan) {
           out.push('<text class="axis year" x="' + (mx + 7).toFixed(1) + '" y="' + (plotBottom + 19) + '">' + yr + '</text>');
         } else if (!mobile && m % 3 === 0) {
-          out.push('<text class="axis month" x="' + (mx + 5).toFixed(1) + '" y="' + (plotBottom + 19) + '">' + MONTHS[m] + '</text>');
+          out.push('<text class="axis month" x="' + (mx + 5).toFixed(1) + '" y="' + (plotBottom + 19) + '">' + esc(I18N.t('ui.months.' + m)) + '</text>');
         }
       }
     }
@@ -384,14 +390,18 @@
 
     /* event dots */
     EVENTS.forEach(function (ev, i) {
-      out.push('<circle class="dot cat-' + ev.cat + '" data-dot="' + i + '" cx="' + xOf(ev.pos).toFixed(1) + '" cy="' + yOf(ev.dotPrice).toFixed(1) + '" r="' + (mobile ? 3.6 : 4.4) + '"><title>' + esc(fmtDate(ev.day) + ' \u2014 ' + ev.title) + '</title></circle>');
+      out.push('<circle class="dot cat-' + ev.cat + '" data-dot="' + i + '" cx="' + xOf(ev.pos).toFixed(1) + '" cy="' + yOf(ev.dotPrice).toFixed(1) + '" r="' + (mobile ? 3.6 : 4.4) + '"><title>' + esc(fmtDate(ev.day) + ' \u2014 ' + evTitle(i)) + '</title></circle>');
+      /* a fingertip is bigger than a 4px dot */
+      if (mobile) {
+        out.push('<circle class="dot-hit" data-dot="' + i + '" cx="' + xOf(ev.pos).toFixed(1) + '" cy="' + yOf(ev.dotPrice).toFixed(1) + '" r="16"/>');
+      }
     });
 
     /* live marker at the last close */
     var lx = xOf(lastDay), ly = yOf(lastPrice);
     out.push('<circle class="live-halo" cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="8"/>');
     out.push('<circle class="live-core" cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="3.6"/>');
-    out.push('<text class="axis live-label" x="' + (lx - 12).toFixed(1) + '" y="' + (ly - 13).toFixed(1) + '" text-anchor="end">today</text>');
+    out.push('<text class="axis live-label" x="' + (lx - 12).toFixed(1) + '" y="' + (ly - 13).toFixed(1) + '" text-anchor="end">' + esc(I18N.t('ui.today')) + '</text>');
 
     out.push('<g class="cross" id="cross" aria-hidden="true"><line class="cross-line" x1="0" y1="' + plotTop + '" x2="0" y2="' + plotBottom + '"/><circle class="cross-dot" r="3.6"/></g>');
     out.push('</svg>');
@@ -405,9 +415,9 @@
         '<button type="button" class="bubble side-' + b.side + ' cat-' + b.ev.cat + active + '"' +
         ' data-i="' + b.i + '"' +
         ' style="left:' + b.left.toFixed(1) + 'px;top:' + top + 'px;width:' + BW + 'px"' +
-        ' aria-label="' + esc(fmtDate(b.ev.day) + ': ' + b.ev.title) + '">' +
+        ' aria-label="' + esc(fmtDate(b.ev.day) + ': ' + evTitle(b.i)) + '">' +
         '<span class="b-meta"><i></i>' + esc(fmtDate(b.ev.day)) + '</span>' +
-        '<span class="b-title">' + esc(b.ev.title) + '</span>' +
+        '<span class="b-title">' + esc(evTitle(b.i)) + '</span>' +
         '</button>'
       );
     });
@@ -662,7 +672,10 @@
   function setPinGeometry() {
     if (!view) return;
     if (!view.pinned) {
+      /* coming back from a pinned desktop layout must not leave its screen-height
+         stage behind on a phone */
       pin.style.height = '';
+      pinStage.style.height = '';
       view.travel = 0;
       return;
     }
@@ -842,19 +855,19 @@
   function renderReader() {
     var ev = EVENTS[state.selected];
     rChip.className = 'chip cat-' + ev.cat;
-    rChip.textContent = CATS[ev.cat].label;
+    rChip.textContent = catLabel(ev.cat);
     rDate.textContent = fmtDate(ev.day);
     rDate.setAttribute('datetime', ev.date);
-    rPrice.textContent = ev.price == null ? 'before the first print' : money(ev.price) + ' that day';
-    rTitle.textContent = ev.title;
-    rBody.textContent = ev.body;
+    rPrice.textContent = ev.price == null ? I18N.t('ui.beforeFirst') : I18N.t('ui.priceThatDay', { price: money(ev.price) });
+    rTitle.textContent = evTitle(state.selected);
+    rBody.textContent = evBody(state.selected);
     rCount.textContent = (state.selected + 1) + ' / ' + EVENTS.length;
 
     pcChip.className = 'chip cat-' + ev.cat;
-    pcChip.textContent = CATS[ev.cat].label;
+    pcChip.textContent = catLabel(ev.cat);
     pcDate.textContent = fmtDate(ev.day);
-    pcTitle.textContent = ev.title;
-    pcBody.textContent = ev.body;
+    pcTitle.textContent = evTitle(state.selected);
+    pcBody.textContent = evBody(state.selected);
   }
 
   function showPinCard() {
@@ -902,17 +915,20 @@
 
   function paintLive(ok) {
     var live = state.live;
-    if (ok && live) {
+    state.liveOk = !!(ok && live);
+    if (state.liveOk) {
       livePriceEl.textContent = money(live.price);
-      liveChangeEl.textContent = (live.change >= 0 ? '+' : '') + live.change.toFixed(2) + '% \u00b7 24h';
+      liveChangeEl.textContent = I18N.t('ui.change24h', {
+        change: (live.change >= 0 ? '+' : '') + live.change.toFixed(2)
+      });
       liveChangeEl.className = 't-change ' + (live.change >= 0 ? 'up' : 'down');
-      liveStampEl.textContent = 'live \u00b7 CoinGecko \u00b7 ' + live.at.toISOString().slice(11, 16) + ' UTC';
+      liveStampEl.textContent = I18N.t('ui.liveStamp', { time: live.at.toISOString().slice(11, 16) });
       liveDot.className = 'pulse is-live';
     } else {
       livePriceEl.textContent = money(lastPrice);
       liveChangeEl.textContent = '';
       liveChangeEl.className = 't-change';
-      liveStampEl.textContent = 'live feed unavailable \u00b7 showing ' + fmtDate(lastDay) + ' close';
+      liveStampEl.textContent = I18N.t('ui.liveOffline', { date: fmtDate(lastDay) });
       liveDot.className = 'pulse is-offline';
     }
     paintStats();
@@ -963,6 +979,9 @@
   }
 
   stage.addEventListener('pointerdown', function (e) {
+    /* touch is left to the browser: native panning is smoother than a drag shim,
+       and it keeps vertical page scroll working when you swipe up or down */
+    if (e.pointerType && e.pointerType !== 'mouse') return;
     if (e.button !== 0 || (e.target.closest && e.target.closest('.bubble'))) return;
     drag.active = true;
     drag.moved = false;
@@ -1034,9 +1053,8 @@
     if (d) {
       select(+d.dataset.dot);
       showPinCard();
-      if (chartWrap.classList.contains('is-mobile')) {
-        var card = document.getElementById('card-' + state.selected);
-        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (chartWrap.classList.contains('is-mobile') && readerEl) {
+        readerEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }
   });
@@ -1084,19 +1102,23 @@
    *  Mobile list
    * ------------------------------------------------------------------ */
 
-  listHost.innerHTML = EVENTS.map(function (ev, i) {
-    return '<article class="event-card cat-' + ev.cat + (i === state.selected ? ' is-active' : '') + '" id="card-' + i + '">' +
-      '<span class="node" aria-hidden="true"></span>' +
-      '<div>' +
-        '<p class="ev-meta"><span class="chip">' + CATS[ev.cat].label + '</span>' +
-        '<time datetime="' + ev.date + '">' + fmtDate(ev.day) + '</time>' +
-        (ev.price == null ? '' : '<span class="ev-price">' + money(ev.price) + '</span>') +
-        '</p>' +
-        '<h3>' + esc(ev.title) + '</h3>' +
-        '<p>' + esc(ev.body) + '</p>' +
-      '</div>' +
-    '</article>';
-  }).join('');
+  function renderList() {
+    listHost.innerHTML = EVENTS.map(function (ev, i) {
+      return '<article class="event-card cat-' + ev.cat + (i === state.selected ? ' is-active' : '') + '" id="card-' + i + '">' +
+        '<span class="node" aria-hidden="true"></span>' +
+        '<div>' +
+          '<p class="ev-meta"><span class="chip">' + catLabel(ev.cat) + '</span>' +
+          '<time datetime="' + ev.date + '">' + fmtDate(ev.day) + '</time>' +
+          (ev.price == null ? '' : '<span class="ev-price">' + money(ev.price) + '</span>') +
+          '</p>' +
+          '<h3>' + esc(evTitle(i)) + '</h3>' +
+          '<p>' + esc(evBody(i)) + '</p>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  renderList();
 
   listHost.addEventListener('click', function (e) {
     var card = e.target.closest ? e.target.closest('.event-card') : null;
@@ -1107,6 +1129,15 @@
   /* ------------------------------------------------------------------ *
    *  Boot
    * ------------------------------------------------------------------ */
+
+  /* Switching language re-renders every piece of generated copy, keeping the
+     reader on the same event and the chart on the same day. */
+  I18N.onChange(function () {
+    renderList();
+    renderReader();
+    draw();
+    paintLive(!!state.liveOk);
+  });
 
   renderReader();
   draw();
