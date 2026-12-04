@@ -4,3 +4,7 @@ shots/
 files/.freebuff-project-files.json
 deploy/
 files/monero-price-timeline.zip
+assets-src/fonts/
+assets-src/fonts-inline.css
+assets-src/og-built.html
+assets-src/og-square-built.html

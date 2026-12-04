@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#0a0908; --ink:#efe8dc; --ink-soft:#c6bdb1; --mute:#9b9187; --faint:#6d655c;
+    --line:#ff6a1f; --line-soft:#ffab7c;
+    --serif:"Newsreader","Iowan Old Style",Palatino,Georgia,serif;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1080px;overflow:hidden}
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--serif);
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(120% 80% at 88% -10%, rgba(255,106,31,0.11), rgba(255,106,31,0) 62%),
+      radial-gradient(90% 60% at 0% 110%, rgba(239,232,220,0.06), rgba(239,232,220,0) 60%);
+  }
+  .card{position:relative;width:1080px;height:1080px;padding:76px 76px 66px;display:flex;flex-direction:column}
+  .rule-top{position:absolute;left:0;top:0;width:100%;height:3px;background:linear-gradient(90deg,var(--line),rgba(255,106,31,0.15) 55%,rgba(255,106,31,0) 85%)}
+  .top{display:flex;justify-content:space-between;align-items:baseline}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:0.24em;text-transform:uppercase;color:var(--faint)}
+  .kicker b{color:var(--line);font-weight:500}
+  h1{font-size:88px;line-height:1.02;font-weight:400;letter-spacing:-0.022em;margin-top:52px;max-width:940px}
+  h1 em{font-style:italic;color:var(--line)}
+  .sub{margin-top:28px;font-size:26px;line-height:1.45;color:var(--ink-soft);max-width:760px}
+  .stats{display:flex;gap:56px;margin-top:44px;padding-top:0}
+  .stats>div{border-top:1px solid rgba(239,232,220,0.12);padding-top:14px;min-width:0}
+  .stats .lab{display:block;font-family:var(--mono);font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--faint)}
+  .stats b{display:block;margin-top:8px;font-family:var(--serif);font-weight:400;font-size:34px;letter-spacing:-0.01em;color:var(--ink)}
+  .stats b.acc{color:var(--line)}
+  .chart{margin-top:auto;position:relative}
+  .chart svg{display:block;width:928px;height:190px;overflow:visible}
+  .axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;letter-spacing:0.18em;color:var(--faint);margin-top:10px}
+  .axis .prices{color:var(--mute)}
+  .bottom{display:flex;flex-direction:column;align-items:flex-start;gap:18px;margin-top:34px}
+  .cta{
+    display:inline-flex;align-items:center;gap:14px;background:var(--line);color:#180a03;
+    font-family:var(--mono);font-size:19px;font-weight:500;letter-spacing:0.13em;text-transform:uppercase;
+    padding:20px 32px 19px;border-radius:999px;white-space:nowrap;
+  }
+  .cta .ar{font-size:17px;font-weight:400;transform:translateY(-0.5px)}
+  .url{font-family:var(--mono);font-size:15px;letter-spacing:0.02em;color:var(--mute)}
+  .by{font-family:var(--mono);font-size:13px;letter-spacing:0.14em;text-transform:uppercase;color:var(--faint)}
+  .by b{color:var(--ink-soft);font-weight:500}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="rule-top"></div>
+  <div class="top">
+    <span class="kicker">Monero / <b>XMR</b> — price history</span>
+    <span class="kicker">May 2014 &nbsp;&rarr;&nbsp; Dec 2026</span>
+  </div>
+
+  <h1>The price of <em>privacy</em>,<br>in one line.</h1>
+  <p class="sub">Twelve years of Monero, drawn as a timeline. Every dot is a day the network changed: a fork, a delisting, a record.</p>
+
+  <div class="stats">
+    <div><span class="lab">First print</span><b>__FIRST__</b></div>
+    <div><span class="lab">Highest close</span><b>__HIGH__</b></div>
+    <div><span class="lab">Latest close</span><b class="acc">__LAST__</b></div>
+  </div>
+
+  <div class="chart">
+    <svg id="spark" viewBox="0 0 928 190" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="axis">
+      <span>2014</span>
+      <span class="prices">__RANGE__ &nbsp;·&nbsp; daily close</span>
+      <span>2026</span>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <span class="cta">Explore the timeline <span class="ar">&rarr;</span></span>
+    <span class="url">monero-price-timeline-2ku5mg.freebuff.site</span>
+    <span class="by">made with &hearts; by <b>GABO</b></span>
+  </div>
+</div>
+
+<script>
+/*POINTS*/
+(function(){
+  var P = window.POINTS, D = window.DOTS || [];
+  var W = 928, H = 190, pad = 10;
+  var min = Math.log10(Math.min.apply(null, P.map(function(p){return p[1];})));
+  var max = Math.log10(Math.max.apply(null, P.map(function(p){return p[1];})));
+  function x(i){ return (i / (P.length - 1)) * W; }
+  function y(v){ var t = (Math.log10(v) - min) / (max - min); return H - pad - t * (H - pad * 2); }
+  var line = P.map(function(p, i){ return x(i).toFixed(2) + ',' + y(p[1]).toFixed(2); }).join(' ');
+  var area = '0,' + H + ' ' + line + ' ' + W + ',' + H;
+  var ns = 'http://www.w3.org/2000/svg';
+  function el(n, a){ var e = document.createElementNS(ns, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  var gid = 'g1';
+  var defs = el('defs');
+  var grad = el('linearGradient', {id: gid, x1: '0', y1: '0', x2: '0', y2: '1'});
+  grad.appendChild(el('stop', {offset: '0', 'stop-color': '#ff6a1f', 'stop-opacity': '0.20'}));
+  grad.appendChild(el('stop', {offset: '1', 'stop-color': '#ff6a1f', 'stop-opacity': '0'}));
+  defs.appendChild(grad);
+  var svg = document.getElementById('spark');
+  svg.appendChild(defs);
+  [0.25, 0.5, 0.75].forEach(function(t){
+    svg.appendChild(el('line', {x1: 0, x2: W, y1: (H * t).toFixed(1), y2: (H * t).toFixed(1), stroke: '#efe8dc', 'stroke-opacity': '0.06', 'stroke-width': '1'}));
+  });
+  svg.appendChild(el('polygon', {points: area, fill: 'url(#' + gid + ')'}));
+  svg.appendChild(el('polyline', {points: line, fill: 'none', stroke: '#ff6a1f', 'stroke-width': '2', 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke'}));
+  D.forEach(function(d, idx){
+    var px = x(d.i), py = y(d.v);
+    svg.appendChild(el('circle', {cx: px.toFixed(2), cy: py.toFixed(2), r: '4.5', fill: '#0a0908', stroke: '#efe8dc', 'stroke-opacity': '0.85', 'stroke-width': '1.6'}));
+    if (idx === D.length - 1) svg.appendChild(el('circle', {cx: px.toFixed(2), cy: py.toFixed(2), r: '3', fill: '#ff6a1f'}));
+  });
+})();
+</script>
+</body>
+</html>
