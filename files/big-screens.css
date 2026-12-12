@@ -1,0 +1,281 @@
+/* ==================================================================== *
+ *  Large screens: 4K and 8K.
+ *
+ *  The page is drawn for a window of about 1560px. From 2400px up, the
+ *  column and every text size grow in steps, all driven by one number
+ *  (--s). A 4K or an 8K panel then shows the same page, larger, in place
+ *  of a small strip in the middle of a wide screen.
+ *
+ *  Phones, tablets and the embed frame keep the layout in styles.css:
+ *  no rule here matches below 2400px.
+ * ==================================================================== */
+
+:root { --s: 1; --w: 1; --cs: 1; }
+
+/* Three numbers grow with the screen:
+     --w  the width of the column: it fills about three quarters of the screen
+     --s  the type: it grows more slowly than the width, so the page keeps
+          its line lengths and the chart keeps its proportions
+     --cs the chart ink: the axis labels and the weight of the line
+   The steps follow the usual desktop modes: 4K at 150% is 2560 CSS px,
+   4K at 100% is 3840, 8K at 150% is 5120, 8K at 100% is 7680. */
+@media (min-width: 2400px) { :root { --s: 1.2; --w: 1.3; --cs: 1.25; } }
+@media (min-width: 3200px) { :root { --s: 1.45; --w: 1.8; --cs: 1.4; } }
+@media (min-width: 4600px) { :root { --s: 1.7; --w: 2.4; --cs: 1.55; } }
+@media (min-width: 6000px) { :root { --s: 1.95; --w: 2.9; --cs: 1.7; } }
+@media (min-width: 7200px) { :root { --s: 2.2; --w: 3.5; --cs: 1.85; } }
+
+@media (min-width: 2400px) {
+
+  /* ---------- the room ---------- */
+
+  .wrap {
+    max-width: min(calc(1560px * var(--w)), 94vw);
+    padding: 0 clamp(44px, 2.6vw, calc(44px * var(--w)));
+  }
+
+  body { font-size: calc(17px * var(--s)); }
+
+  /* the lamp above the page, the same light, a larger room */
+  body::before {
+    background:
+      radial-gradient(calc(1100px * var(--w)) calc(640px * var(--w)) at 50% -16%, rgb(var(--line-rgb) / var(--glow-a)), transparent 68%),
+      radial-gradient(calc(760px * var(--w)) calc(520px * var(--w)) at 96% 2%, rgb(var(--line-rgb) / var(--glow-b)), transparent 72%),
+      radial-gradient(calc(900px * var(--w)) calc(720px * var(--w)) at -6% 52%, rgb(var(--ink-rgb) / var(--glow-c)), transparent 74%);
+  }
+
+  body::after { height: calc(2px * var(--s)); }
+
+  /* ---------- hero ---------- */
+
+  .hero {
+    max-width: min(calc(1080px * var(--w)), 76vw);
+    padding: calc(96px * var(--s)) 0 calc(10px * var(--s));
+  }
+
+  .hero-note { font-size: calc(11.5px * var(--s)); }
+
+  h1 {
+    font-size: calc(100px * var(--s));
+    margin-top: calc(20px * var(--s));
+  }
+
+  .lede {
+    margin-top: calc(26px * var(--s));
+    font-size: calc(19px * var(--s));
+  }
+
+  .ticker {
+    gap: calc(4px * var(--s)) calc(16px * var(--s));
+    margin-top: calc(40px * var(--s));
+    padding-top: calc(14px * var(--s));
+    font-size: calc(12.5px * var(--s));
+  }
+
+  .pulse { width: calc(6px * var(--s)); height: calc(6px * var(--s)); }
+  .t-label { font-size: calc(11.5px * var(--s)); }
+  .t-price { font-size: calc(18px * var(--s)); }
+  .t-change { font-size: calc(12px * var(--s)); }
+  .t-stamp { font-size: calc(11px * var(--s)); }
+
+  .stats {
+    gap: calc(16px * var(--s)) calc(72px * var(--s));
+    margin-top: calc(26px * var(--s));
+  }
+  .stats dt { font-size: calc(10.5px * var(--s)); }
+  .stats dd { font-size: calc(15px * var(--s)); }
+
+  .hero-top { margin-bottom: calc(18px * var(--s)); }
+  .hero-tools { gap: calc(18px * var(--s)); }
+
+  .theme-btn { width: calc(30px * var(--s)); height: calc(30px * var(--s)); }
+  .theme-btn svg { width: calc(13px * var(--s)); height: calc(13px * var(--s)); }
+
+  .lang { gap: calc(10px * var(--s)); font-size: calc(10.5px * var(--s)); }
+  .lang-select { padding: calc(3px * var(--s)) calc(20px * var(--s)) calc(4px * var(--s)) 0; }
+  .lang-caret {
+    right: calc(3px * var(--s));
+    width: calc(6px * var(--s));
+    height: calc(6px * var(--s));
+    margin-top: calc(-5px * var(--s));
+  }
+
+  .share {
+    gap: calc(7px * var(--s));
+    padding: calc(5px * var(--s)) calc(10px * var(--s)) calc(5px * var(--s)) calc(9px * var(--s));
+    font-size: calc(10.5px * var(--s));
+  }
+  .share-ico { width: calc(11px * var(--s)); height: calc(11px * var(--s)); }
+
+  /* ---------- chart frame ---------- */
+
+  .chart-wrap { padding-top: calc(56px * var(--s)); }
+
+  .chart-head {
+    gap: calc(16px * var(--s)) calc(30px * var(--s));
+    padding-bottom: calc(12px * var(--s));
+  }
+  .chart-head-text h2 { font-size: calc(28px * var(--s)); }
+  .chart-head-text h2::before {
+    width: calc(20px * var(--s));
+    height: calc(2px * var(--s));
+    margin-right: calc(11px * var(--s));
+  }
+  .chart-head-text p { font-size: calc(14px * var(--s)); }
+
+  .chart-wrap.is-pinned .chart-head { padding-bottom: calc(8px * var(--s)); }
+  .chart-wrap.is-pinned .chart-head-text h2 { font-size: calc(22px * var(--s)); }
+  .chart-wrap.is-pinned .chart-head-text p { margin-top: calc(4px * var(--s)); font-size: calc(13px * var(--s)); }
+  .chart-wrap.is-pinned .rail-row { margin-top: calc(10px * var(--s)); }
+
+  .legend {
+    gap: calc(5px * var(--s)) calc(14px * var(--s));
+    font-size: calc(10.5px * var(--s));
+  }
+  .legend li { gap: calc(6px * var(--s)); }
+  .legend i { width: calc(10px * var(--s)); height: calc(1px * var(--s)); }
+
+  .chart-shell { margin-top: calc(10px * var(--s)); }
+
+  .year-ghost { font-size: calc(300px * var(--s)); }
+
+  .yaxis { width: calc(46px * var(--s)); }
+  .yaxis::after { width: calc(16px * var(--s)); }
+  .yaxis span { right: calc(8px * var(--s)); font-size: calc(10px * var(--s)); }
+
+  .edge { width: calc(72px * var(--s)); }
+
+  .scroll-note {
+    right: calc(14px * var(--s));
+    bottom: calc(20px * var(--s));
+    font-size: calc(10.5px * var(--s));
+  }
+  .scroll-note::after { width: calc(46px * var(--s)); height: calc(1px * var(--s)); }
+
+  .stage::-webkit-scrollbar { height: calc(8px * var(--s)); }
+
+  /* ---------- the line and its map ---------- */
+
+  .rail-row {
+    gap: calc(14px * var(--s));
+    margin-top: calc(12px * var(--s));
+    font-size: calc(9.5px * var(--s));
+  }
+  .rail { height: calc(42px * var(--s)); }
+  .rail-year { font-size: calc(8.5px * var(--cs)); }
+  .rail-line, .rail-ev, .rail-base { stroke-width: var(--cs); }
+  .rail-win { min-width: calc(12px * var(--s)); border-left-width: var(--cs); border-right-width: var(--cs); }
+
+  .axis { font-size: calc(10px * var(--cs)); }
+  .axis.year { font-size: calc(10.5px * var(--cs)); }
+  .axis.month { font-size: calc(9.5px * var(--cs)); }
+
+  .grid, .grid-v, .grid-y, .rule-v { stroke-width: var(--cs); }
+  .price-line { stroke-width: calc(1.5px * var(--cs)); }
+  .leader { stroke-width: var(--cs); }
+  .dot { r: calc(4.4px * var(--cs)); stroke-width: calc(1.4px * var(--cs)); }
+  .dot:hover, .dot.is-hot, .dot.is-active { r: calc(5.6px * var(--cs)); }
+  .live-core { stroke-width: calc(1.4px * var(--cs)); }
+  .cross-dot { r: calc(3.6px * var(--cs)); }
+  .cross-line { stroke-width: var(--cs); }
+
+  .tip {
+    padding: calc(4px * var(--s)) calc(8px * var(--s));
+    font-size: calc(10.5px * var(--s));
+  }
+
+  /* the selected event, surfaced over the chart */
+  .pin-card {
+    left: calc(56px * var(--s));
+    bottom: calc(30px * var(--s));
+    width: min(calc(370px * var(--s)), 44vw);
+    padding: calc(16px * var(--s)) calc(22px * var(--s)) calc(18px * var(--s));
+    border-left-width: var(--cs);
+  }
+  .pc-meta { gap: calc(12px * var(--s)); margin-bottom: calc(8px * var(--s)); font-size: calc(10.5px * var(--s)); }
+  .pin-card h3 { margin-bottom: calc(8px * var(--s)); font-size: calc(23px * var(--s)); }
+  .pin-card p { font-size: calc(14px * var(--s)); }
+  .pin-card-x {
+    top: calc(8px * var(--s));
+    width: calc(26px * var(--s));
+    height: calc(26px * var(--s));
+    font-size: calc(15px * var(--s));
+  }
+
+  /* ---------- reader and the list ---------- */
+
+  .reader {
+    gap: calc(22px * var(--s)) calc(34px * var(--s));
+    padding: calc(30px * var(--s)) 0 calc(34px * var(--s));
+  }
+  .reader-meta { gap: calc(10px * var(--s)) calc(14px * var(--s)); font-size: calc(11px * var(--s)); }
+  .chip { gap: calc(7px * var(--s)); font-size: calc(10.5px * var(--s)); }
+  .chip::before { width: calc(9px * var(--s)); height: calc(1px * var(--s)); }
+  .r-price::before { width: calc(1px * var(--s)); height: calc(9px * var(--s)); margin-right: calc(14px * var(--s)); }
+  .r-title { font-size: calc(42px * var(--s)); margin: calc(12px * var(--s)) 0 calc(10px * var(--s)); }
+  .r-body { font-size: calc(16.5px * var(--s)); }
+
+  .reader-nav { gap: calc(10px * var(--s)); }
+  .nav-btn { width: calc(40px * var(--s)); height: calc(40px * var(--s)); font-size: calc(14px * var(--s)); }
+  .r-count { min-width: calc(54px * var(--s)); font-size: calc(10.5px * var(--s)); }
+
+  .event-card { grid-template-columns: calc(12px * var(--s)) 1fr; gap: calc(16px * var(--s)); padding: calc(22px * var(--s)) 0; }
+  .event-card .node { width: calc(7px * var(--s)); height: calc(7px * var(--s)); margin-top: calc(9px * var(--s)); }
+  .event-card h3 { margin: calc(8px * var(--s)) 0 calc(6px * var(--s)); font-size: calc(20px * var(--s)); }
+  .event-card p { font-size: calc(15px * var(--s)); }
+  .event-card .ev-meta { gap: calc(4px * var(--s)) calc(12px * var(--s)); font-size: calc(10.5px * var(--s)); }
+
+  /* ---------- the wire ---------- */
+
+  .wire { margin-top: calc(64px * var(--s)); padding-top: calc(26px * var(--s)); }
+  .wire-kicker { font-size: calc(10.5px * var(--s)); margin-bottom: calc(8px * var(--s)); }
+  .wire h2 { font-size: calc(29px * var(--s)); margin-bottom: calc(6px * var(--s)); }
+  .wire-note { margin-bottom: calc(18px * var(--s)); font-size: calc(11px * var(--s)); }
+  .wire-list li {
+    grid-template-columns: calc(108px * var(--s)) 1fr auto;
+    gap: calc(18px * var(--s));
+    padding: calc(13px * var(--s)) 0;
+  }
+  .wire-when { font-size: calc(10.5px * var(--s)); }
+  .wire-link { font-size: calc(16.5px * var(--s)); }
+  .wire-src { font-size: calc(10px * var(--s)); }
+  .wire-list .wire-empty { font-size: calc(11.5px * var(--s)); padding: calc(14px * var(--s)) 0; }
+
+  /* ---------- embed ---------- */
+
+  .embed-box {
+    margin-top: calc(80px * var(--s));
+    padding-top: calc(36px * var(--s));
+  }
+  .embed-kicker { font-size: calc(10.5px * var(--s)); }
+  .embed-box h2 { font-size: calc(33px * var(--s)); margin-top: calc(12px * var(--s)); }
+  .embed-note { font-size: calc(15px * var(--s)); margin-top: calc(12px * var(--s)); }
+  .embed-grid { gap: calc(30px * var(--s)); margin-top: calc(26px * var(--s)); }
+  .embed-preview iframe { height: min(calc(420px * var(--s)), 62vh); }
+  .embed-block + .embed-block { margin-top: calc(22px * var(--s)); }
+  .embed-label { gap: calc(12px * var(--s)); margin-bottom: calc(8px * var(--s)); font-size: calc(10px * var(--s)); }
+  .embed-pre {
+    padding: calc(14px * var(--s)) calc(16px * var(--s));
+    font-size: calc(11.5px * var(--s));
+  }
+  .embed-url { padding: calc(12px * var(--s)) calc(14px * var(--s)); font-size: calc(11.5px * var(--s)); }
+
+  /* ---------- footer ---------- */
+
+  .foot { padding: calc(40px * var(--s)) 0 calc(80px * var(--s)); margin-top: calc(56px * var(--s)); }
+  .foot p { margin-bottom: calc(12px * var(--s)); font-size: calc(11px * var(--s)); }
+  .foot .foot-credit { margin-top: calc(26px * var(--s)); font-size: calc(11px * var(--s)); }
+  .foot-credit .heart { font-size: calc(12px * var(--s)); }
+
+  /* ---------- the frame, when it is wide itself ---------- */
+
+  .is-embed .chart-wrap { padding-top: calc(12px * var(--s)); }
+  .is-embed .chart-head-text h2 { font-size: calc(20px * var(--s)); }
+  .is-embed .year-ghost { font-size: calc(190px * var(--s)); }
+  .is-embed .pin-card { max-width: calc(430px * var(--s)); padding: calc(12px * var(--s)) calc(18px * var(--s)) calc(13px * var(--s)); }
+  .is-embed .pin-card h3 { font-size: calc(18px * var(--s)); }
+  .is-embed .pin-card p { font-size: calc(12.5px * var(--s)); }
+  .is-embed .embed-foot { font-size: calc(10px * var(--s)); }
+
+  .noscript { font-size: calc(14px * var(--s)); }
+}
