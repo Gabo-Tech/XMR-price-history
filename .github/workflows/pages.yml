@@ -1,0 +1,75 @@
+name: Pages
+
+# Publishes files/ (the site) to GitHub Pages on every push to main.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'files/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  # the pinned copy of files/ this repository was seeded from
+  SNAPSHOT: bafybeidhzxu4huwurw3jzlhxm3mxyxe2royk3njt6wkdzhgkvgtd2zzzy4
+  GATEWAY: https://ipfs.filebase.io/ipfs
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Runs once: the site lives in an IPFS snapshot, and this copies it into
+      # the repository so that files/ is the source from then on.
+      - name: Seed files/ from the pinned snapshot
+        if: hashFiles('files/.snapshot') == ''
+        run: |
+          set -euo pipefail
+          mkdir -p files/locales
+          for f in index.html app.js i18n.js price-data.js styles.css \
+                   favicon.svg favicon-32.png apple-touch-icon.png icon-512.png \
+                   og-image.png og-image-es.png og-image-de.png og-image-it.png \
+                   og-image-nl.png og-image-ca.png og-image-pt.png og-square.png; do
+            curl -fsSL --retry 5 --retry-all-errors --max-time 60 "$GATEWAY/$SNAPSHOT/$f" -o "files/$f"
+          done
+          for l in es ca de it nl pt; do
+            curl -fsSL --retry 5 --retry-all-errors --max-time 60 "$GATEWAY/$SNAPSHOT/locales/$l.js" -o "files/locales/$l.js"
+          done
+          echo "$SNAPSHOT" > files/.snapshot
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A files
+          git commit -m "Seed files/ from the pinned snapshot $SNAPSHOT"
+          git push
+
+      # the zips in files/ are not part of the site
+      - name: Stage the site
+        run: |
+          mkdir -p site
+          cp files/*.html files/*.js files/*.css files/*.svg files/*.png site/
+          cp -r files/locales site/locales
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
