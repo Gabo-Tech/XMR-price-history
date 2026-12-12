@@ -1,9 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
+<script>
+  /* dark is the default; a stored choice is applied before the first paint */
+  (function () {
+    var t = 'dark';
+    try { var s = localStorage.getItem('xmr-theme'); if (s === 'light' || s === 'dark') t = s; } catch (e) {}
+    document.documentElement.setAttribute('data-theme', t);
+    /* ?embed=1 strips the page down to the chart, for use inside an iframe */
+    if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add('is-embed');
+  })();
+</script>
 <title>Monero, along the price line — 2014 to now</title>
 <meta id="metaDescription" name="description" content="Twelve years of Monero's price as a timeline. Every dot on the line is an event: a fork, a delisting, a record.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -43,18 +53,24 @@
         <svg class="share-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 2.6H3.6a1.2 1.2 0 0 0-1.2 1.2v8.6a1.2 1.2 0 0 0 1.2 1.2h8.6a1.2 1.2 0 0 0 1.2-1.2V10M9.9 1.4h4.7v4.7M14.1 1.9 7.2 8.8"/></svg>
         <span class="share-label" id="shareLabel" aria-live="polite" data-i18n="ui.shareLabel">Share</span>
       </button>
-      <div class="lang">
-        <label class="lang-label" for="langSelect" data-i18n="ui.langLabel">Language</label>
-        <span class="lang-field">
-          <select id="langSelect" class="lang-select" aria-label="Language"></select>
-          <span class="lang-caret" aria-hidden="true"></span>
-        </span>
+      <div class="hero-tools">
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+          <svg class="ico-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3.1"/><path d="M8 .9v2.1M8 13v2.1M.9 8h2.1M13 8h2.1M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13"/></svg>
+          <svg class="ico-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.9A5.7 5.7 0 0 1 6.1 2.6a5.7 5.7 0 1 0 7.3 7.3Z"/></svg>
+        </button>
+        <div class="lang">
+          <label class="lang-label" for="langSelect" data-i18n="ui.langLabel">Language</label>
+          <span class="lang-field">
+            <select id="langSelect" class="lang-select" aria-label="Language"></select>
+            <span class="lang-caret" aria-hidden="true"></span>
+          </span>
+        </div>
       </div>
     </div>
 
     <p class="hero-note" data-i18n="ui.heroNote">A price history of Monero, from May 2014 to today</p>
     <h1><span data-i18n="ui.heroH1a">The price of </span><em data-i18n="ui.heroH1em">privacy</em><span data-i18n="ui.heroH1b">, in one line.</span></h1>
-    <p class="lede" data-i18n="ui.lede">Monero has been called a referendum on financial privacy. This is that referendum drawn as a timeline: the line is the market, the dots are the days the network changed underneath it — a fork that hid amounts, an exchange that walked away, a record that took eight years to break. It opens in May 2014 with a year on screen: scroll and the page holds still while the years pass sideways, then lets you go.</p>
+    <p class="lede" data-i18n="ui.lede" data-i18n-hl>Monero has been called a referendum on financial privacy. This is that referendum drawn as a timeline: the line is the market, the dots are the days the network changed underneath it — a fork that hid amounts, an exchange that walked away, a record that took eight years to break. It opens in May 2014 with a year on screen: scroll and the page holds still while the years pass sideways, then lets you go.</p>
 
     <div class="ticker" id="ticker">
       <span class="pulse" id="liveDot" aria-hidden="true"></span>
@@ -111,6 +127,8 @@
       </div>
     </section>
 
+    <p class="embed-foot" id="embedFoot"><a id="embedFootLink" href="https://monero-price-timeline-2ku5mg.freebuff.site/" target="_blank" rel="noopener" data-i18n="ui.embedOpenFull">Open the full timeline</a></p>
+
     <section class="reader" id="reader" aria-live="polite">
       <div class="reader-main">
         <div class="reader-meta">
@@ -139,6 +157,40 @@
 
     <section class="event-list" id="eventList" data-i18n-aria="ui.eventListAria" aria-label="Monero timeline, all events"></section>
   </main>
+
+  <section class="embed-box" id="embedBox">
+    <p class="embed-kicker" data-i18n="ui.embedKicker">Embed</p>
+    <h2 data-i18n="ui.embedTitle">Put this timeline on your own site</h2>
+    <p class="embed-note" data-i18n="ui.embedNote">Copy the code below and paste it into any page that accepts HTML. The frame shows the same chart and the same events, and it keeps itself current.</p>
+
+    <div class="embed-grid">
+      <div class="embed-preview">
+        <iframe id="embedPreview" title="Monero price timeline" loading="lazy"></iframe>
+      </div>
+
+      <div class="embed-tools">
+        <div class="embed-block">
+          <p class="embed-label">
+            <span data-i18n="ui.embedCodeLabel">Iframe code</span>
+            <button class="share" id="embedCopyBtn" type="button" data-i18n-title="ui.embedCopy" title="Copy the iframe code">
+              <span id="embedCopyText" data-i18n="ui.embedCopy">Copy code</span>
+            </button>
+          </p>
+          <pre class="embed-pre"><code id="embedCode"></code></pre>
+        </div>
+
+        <div class="embed-block">
+          <p class="embed-label">
+            <span data-i18n="ui.embedLinkLabel">Or the plain link</span>
+            <button class="share" id="embedLinkBtn" type="button" data-i18n-title="ui.embedCopyLink" title="Copy the link">
+              <span id="embedLinkText" data-i18n="ui.embedCopyLink">Copy link</span>
+            </button>
+          </p>
+          <code class="embed-url" id="embedUrl"></code>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <footer class="foot">
     <p data-i18n="ui.foot1">Price history: Bitfinex XMR/USD daily closes. The 2014–2016 stretch is rebuilt from Poloniex XMR/BTC multiplied by BTC/USD, which is why the earliest prices are an approximation. Live price from the CoinGecko public API, refreshed once a minute.</p>

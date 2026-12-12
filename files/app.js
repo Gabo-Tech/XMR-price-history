@@ -8,6 +8,9 @@
   var DAY = 86400000;
   var I18N = window.I18N;
 
+  /* The same page opened inside someone else's iframe: chart only. */
+  var EMBED = document.documentElement.classList.contains('is-embed');
+
   function catLabel(cat) { return I18N.t('ui.cat.' + cat); }
 
   /* Event copy lives in English in EVENTS and is overridden by the active
@@ -100,6 +103,10 @@
       body: 'After a year of delistings, XMR closes near $142, roughly 70% below the 2021 peak.'
     },
     {
+      date: '2025-08-12', cat: 'protocol', title: 'Qubic claims the chain',
+      body: 'The Qubic pool says it has passed 51% of Monero\u2019s hashrate and reorganises the tip of the chain six blocks deep. XMR falls about 9% and Kraken pauses deposits as a precaution. Qubic calls it a demonstration of selfish mining; a peer-reviewed study a year later puts its average share near 23% and finds no sustained majority.'
+    },
+    {
       date: '2025-09-27', cat: 'research', title: 'FCMP++ goes public',
       body: 'The first public alpha stressnet ships FCMP++ and Carrot: instead of hiding a payment among 15 decoys, a proof would place it among every eligible output on the chain. Days earlier, an 18-block reorg attributed to Qubic\u2019s mining experiment had put chain security back in the headlines.'
     },
@@ -114,6 +121,10 @@
     {
       date: '2026-04-28', cat: 'research', title: 'FCMP++ beta opens',
       body: 'Beta stressnet v1.0 is published for public testing; by September a third beta adds hot/cold wallet support and RandomX v2 tests. Hardware wallets, multisig and transaction proofs are still missing, and no mainnet date is set \u2014 developers point at 2027.'
+    },
+    {
+      date: '2026-11-20', cat: 'price', title: 'Wrapped Monero goes to zero',
+      body: 'A wallet funded by the deployer of XMR1, Wagyu\u2019s wrapped Monero, sells about $13.5 million of it in half an hour and the token falls from $488 to roughly $1. Native XMR and Hyperliquid\u2019s XMR futures barely move. PerpetualCow, who speaks for Wagyu, blames a stolen deployer key at the project\u2019s host and promises to refund buyers personally.'
     },
     {
       date: '2026-11-30', cat: 'price', title: 'November slide',
@@ -247,6 +258,25 @@
     if (changed) afterSeriesChange();
   }
 
+  /* A mirror served as plain static files (IPFS, any file host) has no Worker
+     behind /api/series. CoinGecko sends CORS headers, so the same daily closes
+     can come straight from the browser instead. */
+  var TAIL_MIRROR = 'https://api.coingecko.com/api/v3/coins/monero/market_chart' +
+    '?vs_currency=usd&days=45&interval=daily';
+
+  function pullTailMirror() {
+    return fetch(TAIL_MIRROR, { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var rows = (data && data.prices) || [];
+        mergeCandles(rows.map(function (r) { return [Number(r[0]), Number(r[1])]; }));
+      })
+      .catch(function () { /* the shipped history is still a real history */ });
+  }
+
   function pullTail() {
     if (!window.fetch) return;
     if (Date.now() - tailAt < 5 * 60 * 1000) return;
@@ -258,7 +288,7 @@
         return res.json();
       })
       .then(function (data) { mergeCandles((data && data.candles) || []); })
-      .catch(function () { /* the shipped history is still a real history */ });
+      .catch(pullTailMirror);
   }
 
   /* ------------------------------------------------------------------ *
@@ -319,7 +349,8 @@
     if (!W) return;
 
     var frac = stage.scrollWidth ? stage.scrollLeft / stage.scrollWidth : 0;
-    var mobile = W < 900;
+    /* an embed is a card, not a page: no pinned scroll, and the frame sets the height */
+    var mobile = EMBED || W < 900;
     var pinned = !mobile && window.innerWidth >= 900;
 
     chartWrap.classList.toggle('is-mobile', mobile);
@@ -350,7 +381,8 @@
   function buildChart(W, mobile, pinned) {
     var padL = mobile ? 46 : 56;
     var padR = 44;
-    var visibleDays = mobile ? 200 : 365;
+    /* a frame is wider than a phone: give it a year, not seven months */
+    var visibleDays = EMBED || !mobile ? 365 : 200;
     var ppd = (W - padL - padR) / visibleDays;
     var d0 = firstDay;
     var d1 = lastDay + 12;
@@ -402,6 +434,16 @@
       var chrome = (headEl ? headEl.offsetHeight : 74) + (railEl ? railEl.offsetHeight : 30) + 46;
       var room = (pinStage.clientHeight || window.innerHeight) - chrome;
       plotH = Math.round(clamp(room - (topLanes + bottomLanes) * LANE - 64, 240, 780));
+    } else if (EMBED) {
+      /* whatever is left of the frame after the head, the rail and the way out */
+      var eHead = document.querySelector('.chart-head');
+      var eRail = document.querySelector('.rail-row');
+      var eFoot = document.getElementById('embedFoot');
+      /* the frame decides everything: take the head, the rail, the way out,
+         the gaps and the 64px of axis room inside the chart off the top */
+      var eChrome = (eHead ? eHead.offsetHeight : 54) + (eRail ? eRail.offsetHeight : 30) +
+        (eFoot ? eFoot.offsetHeight : 26) + 34 + 64;
+      plotH = Math.round(clamp((window.innerHeight || 460) - eChrome - 32, 120, 560));
     } else if (mobile) {
       plotH = 190;
     } else {
@@ -952,7 +994,8 @@
   }
 
   function showPinCard() {
-    if (pinCard && view && !view.mobile) pinCard.classList.add('is-on');
+    /* inside a frame the card stands in for the reader below the chart */
+    if (pinCard && view && (!view.mobile || EMBED)) pinCard.classList.add('is-on');
   }
 
   function select(i) {
@@ -1134,7 +1177,7 @@
     if (d) {
       select(+d.dataset.dot);
       showPinCard();
-      if (chartWrap.classList.contains('is-mobile') && readerEl) {
+      if (!EMBED && chartWrap.classList.contains('is-mobile') && readerEl) {
         readerEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }
@@ -1217,9 +1260,11 @@
 
   var wireEl = document.getElementById('wire');
   var wireList = document.getElementById('wireList');
+  var wireOffline = false; /* a static mirror of the page has no /api/wire */
 
   function renderWire(items) {
     if (!wireEl || !wireList) return;
+    if (wireOffline) { wireEl.hidden = true; return; }
     state.wire = items || [];
 
     if (!state.wire.length) {
@@ -1248,7 +1293,7 @@
         return res.json();
       })
       .then(function (data) { renderWire((data && data.items) || []); })
-      .catch(function () { renderWire([]); });
+      .catch(function () { wireOffline = true; renderWire([]); });
   }
 
   /* Switching language re-renders every piece of generated copy, keeping the
@@ -1305,51 +1350,54 @@
   var shareBtn = document.getElementById('shareBtn');
   var shareLabel = document.getElementById('shareLabel');
 
+  /* Prefer the canonical address, but never send someone to a different host
+     than the one they are reading (local previews and the like). */
+  function pageBase() {
+    var base = location.origin + location.pathname;
+    var canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical && canonical.href) {
+      try {
+        if (new URL(canonical.href).origin === location.origin) base = canonical.href;
+      } catch (e) { /* keep the address we are on */ }
+    }
+    return base;
+  }
+
+  function withLang(url, code) {
+    if (!code || code === 'en') return url;
+    return url + (url.indexOf('?') < 0 ? '?' : '&') + 'lang=' + code;
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok ? Promise.resolve() : Promise.reject(new Error('copy failed'));
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () {
+        return legacyCopy(text);
+      });
+    }
+    return legacyCopy(text);
+  }
+
   if (shareBtn && shareLabel) {
     var shareTimer = null;
 
     /* The copied link carries the language, so the crawler that unfurls it asks
        the Worker for that language's card: /?lang=es -> og-image-es.png. */
-    function shareUrlNow() {
-      var base = location.origin + location.pathname;
-      var canonical = document.querySelector('link[rel="canonical"]');
-
-      /* Prefer the canonical address, but never send someone to a different
-         host than the one they are reading (local previews and the like). */
-      if (canonical && canonical.href) {
-        try {
-          if (new URL(canonical.href).origin === location.origin) base = canonical.href;
-        } catch (e) { /* keep the address we are on */ }
-      }
-
-      var code = I18N.code;
-      if (!code || code === 'en') return base;
-      return base + (base.indexOf('?') < 0 ? '?' : '&') + 'lang=' + code;
-    }
-
-    function legacyCopy(text) {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.top = '-1000px';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-      document.body.removeChild(ta);
-      return ok ? Promise.resolve() : Promise.reject(new Error('copy failed'));
-    }
-
-    function copyText(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(text).catch(function () {
-          return legacyCopy(text);
-        });
-      }
-      return legacyCopy(text);
-    }
+    function shareUrlNow() { return withLang(pageBase(), I18N.code); }
 
     function settle(done) {
       shareBtn.classList.toggle('is-done', done);
@@ -1379,5 +1427,82 @@
       shareBtn.classList.remove('is-done');
       shareLabel.textContent = I18N.t('ui.shareLabel');
     });
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Embed: the chart as an iframe anyone can paste into their own site
+   * ------------------------------------------------------------------ */
+
+  var embedPreview = document.getElementById('embedPreview');
+  var embedCodeEl = document.getElementById('embedCode');
+  var embedUrlEl = document.getElementById('embedUrl');
+  var embedCopyBtn = document.getElementById('embedCopyBtn');
+  var embedCopyText = document.getElementById('embedCopyText');
+  var embedLinkBtn = document.getElementById('embedLinkBtn');
+  var embedLinkText = document.getElementById('embedLinkText');
+  var embedFootLink = document.getElementById('embedFootLink');
+
+  if (!EMBED && embedCodeEl) {
+    var embedTimer = null;
+
+    /* the frame is this page with ?embed=1, in the language the reader uses */
+    function embedSrc(code) {
+      var url = pageBase();
+      var query = 'embed=1' + (code && code !== 'en' ? '&lang=' + code : '');
+      return url + (url.indexOf('?') < 0 ? '?' : '&') + query;
+    }
+
+    function embedMarkup() {
+      return '<iframe src="' + embedSrc(I18N.code) + '" width="100%" height="420"' +
+        ' style="border:0" loading="lazy" title="' + esc(I18N.t('ui.stageAria')) + '"></iframe>';
+    }
+
+    function settleEmbed(btn, label, key, ok, text) {
+      btn.classList.toggle('is-done', !!ok);
+      label.textContent = I18N.t(ok ? 'ui.embedCopied' : key);
+      if (embedTimer) clearTimeout(embedTimer);
+      if (ok) {
+        embedTimer = setTimeout(function () {
+          btn.classList.remove('is-done');
+          label.textContent = I18N.t(key);
+        }, 2400);
+      } else {
+        window.prompt(I18N.t(key), text);
+      }
+    }
+
+    function paintEmbed() {
+      embedCodeEl.textContent = embedMarkup();
+      if (embedUrlEl) embedUrlEl.textContent = withLang(pageBase(), I18N.code);
+      if (embedPreview) embedPreview.setAttribute('src', embedSrc(I18N.code));
+      if (embedFootLink) embedFootLink.href = withLang(pageBase(), I18N.code);
+      embedCopyText.textContent = I18N.t('ui.embedCopy');
+      embedLinkText.textContent = I18N.t('ui.embedCopyLink');
+    }
+
+    if (embedCopyBtn) {
+      embedCopyBtn.addEventListener('click', function () {
+        var code = embedMarkup();
+        copyText(code).then(function () {
+          settleEmbed(embedCopyBtn, embedCopyText, 'ui.embedCopy', true, code);
+        }).catch(function () {
+          settleEmbed(embedCopyBtn, embedCopyText, 'ui.embedCopy', false, code);
+        });
+      });
+    }
+
+    if (embedLinkBtn) {
+      embedLinkBtn.addEventListener('click', function () {
+        var url = withLang(pageBase(), I18N.code);
+        copyText(url).then(function () {
+          settleEmbed(embedLinkBtn, embedLinkText, 'ui.embedCopyLink', true, url);
+        }).catch(function () {
+          settleEmbed(embedLinkBtn, embedLinkText, 'ui.embedCopyLink', false, url);
+        });
+      });
+    }
+
+    I18N.onChange(paintEmbed);
+    paintEmbed();
   }
 })();

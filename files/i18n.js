@@ -19,14 +19,26 @@
     },
     ui: {
       langLabel: 'Language',
+      themeLight: 'Switch to light theme',
+      themeDark: 'Switch to dark theme',
       shareLabel: 'Share',
       shareCopied: 'Link copied',
       shareTitle: 'Copy the link to this page, with its preview card',
+
+      embedKicker: 'Embed',
+      embedTitle: 'Put this timeline on your own site',
+      embedNote: 'Copy the code below and paste it into any page that accepts HTML. The frame shows the same chart and the same events, and it keeps itself current.',
+      embedCodeLabel: 'Iframe code',
+      embedCopy: 'Copy code',
+      embedCopyLink: 'Copy link',
+      embedCopied: 'Copied',
+      embedLinkLabel: 'Or the plain link',
+      embedOpenFull: 'Open the full timeline',
       heroNote: 'A price history of Monero, from May 2014 to today',
       heroH1a: 'The price of ',
       heroH1em: 'privacy',
       heroH1b: ', in one line.',
-      lede: 'Monero has been called a referendum on financial privacy. This is that referendum drawn as a timeline: the line is the market, the dots are the days the network changed underneath it \u2014 a fork that hid amounts, an exchange that walked away, a record that took eight years to break. It opens in May 2014 with a year on screen: scroll and the page holds still while the years pass sideways, then lets you go.',
+      lede: 'Monero has been called a referendum on **financial privacy**. This is that referendum drawn as a timeline: **the line is the market**, the dots are the days the network changed underneath it \u2014 a fork that hid amounts, an exchange that walked away, a record that took **eight years** to break. It opens in May 2014 with a year on screen: scroll and the page holds still while the years pass sideways, then lets you go.',
 
       statHigh: 'Highest close',
       statLow: 'Lowest close',
@@ -137,12 +149,24 @@
     ['data-i18n-title', 'title']
   ];
 
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  /* A translation may mark words with **two asterisks**; those become the
+     orange highlight. Everything else is inserted as plain text. */
+  function setRich(el, s) {
+    el.innerHTML = escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<mark class="hl">$1</mark>');
+  }
+
   function applyStatic(root) {
     root = root || document;
 
     Array.prototype.forEach.call(root.querySelectorAll('[data-i18n]'), function (el) {
       var v = t(el.getAttribute('data-i18n'));
-      if (v) el.textContent = v;
+      if (!v) return;
+      if (el.hasAttribute('data-i18n-hl')) setRich(el, v);
+      else el.textContent = v;
     });
 
     ATTRS.forEach(function (pair) {
@@ -250,8 +274,48 @@
     });
   }
 
+  /* ---------- light / dark ---------- */
+
+  function currentTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  }
+
+  function syncThemeButton() {
+    var btn = document.getElementById('themeBtn');
+    if (!btn) return;
+    var light = currentTheme() === 'light';
+    var label = t(light ? 'ui.themeDark' : 'ui.themeLight');
+    if (label) {
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+    }
+    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
+  }
+
+  function setTheme(mode, store) {
+    document.documentElement.setAttribute('data-theme', mode);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', mode === 'light' ? '#f7f2ea' : '#0a0908');
+    if (store !== false) {
+      try { localStorage.setItem('xmr-theme', mode); } catch (e) { /* private mode */ }
+    }
+    syncThemeButton();
+  }
+
+  function mountTheme() {
+    var btn = document.getElementById('themeBtn');
+    setTheme(currentTheme(), false);
+    if (btn) {
+      btn.addEventListener('click', function () {
+        setTheme(currentTheme() === 'light' ? 'dark' : 'light');
+      });
+    }
+    api.onChange(syncThemeButton);
+  }
+
   mountSwitcher();
   api.set(detect(), true);
+  mountTheme();
 
   /* The page may be painted before app.js boots; give it the chosen language
      again once the rest of the scripts have run. */

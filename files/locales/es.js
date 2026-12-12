@@ -6,14 +6,26 @@ window.XMR_LOCALES.es = {
   },
   ui: {
     langLabel: 'Idioma',
+     themeLight: 'Cambiar al tema claro',
+     themeDark: 'Cambiar al tema oscuro',
     shareLabel: 'Compartir',
     shareCopied: 'Enlace copiado',
     shareTitle: 'Copia el enlace a esta página, con su tarjeta de previsualización',
+
+    embedKicker: 'Insertar',
+    embedTitle: 'Pon esta línea de tiempo en tu web',
+    embedNote: 'Copia el código de abajo y pégalo en cualquier página que acepte HTML. El marco muestra el mismo gráfico y los mismos eventos, y se mantiene al día solo.',
+    embedCodeLabel: 'Código iframe',
+    embedCopy: 'Copiar código',
+    embedCopyLink: 'Copiar enlace',
+    embedCopied: 'Copiado',
+    embedLinkLabel: 'O solo el enlace',
+    embedOpenFull: 'Abrir la línea de tiempo completa',
     heroNote: 'Una historia del precio de Monero, de mayo de 2014 a hoy',
     heroH1a: 'El precio de la ',
     heroH1em: 'privacidad',
     heroH1b: ', en una línea.',
-    lede: 'A Monero se le ha llamado un referéndum sobre la privacidad financiera. Este es ese referéndum dibujado como una cronología: la línea es el mercado y los puntos son los días en que la red cambió bajo ella — una bifurcación que ocultó los importes, un exchange que se marchó, un récord que tardó ocho años en romperse. Abre en mayo de 2014 con un año en pantalla: desplázate y la página se queda quieta mientras los años pasan de lado, y después te deja seguir.',
+    lede: 'A Monero se le ha llamado un referéndum sobre **la privacidad financiera**. Este es ese referéndum dibujado como una cronología: **la línea es el mercado** y los puntos son los días en que la red cambió bajo ella — una bifurcación que ocultó los importes, un exchange que se marchó, un récord que tardó **ocho años** en romperse. Abre en mayo de 2014 con un año en pantalla: desplázate y la página se queda quieta mientras los años pasan de lado, y después te deja seguir.',
 
     statHigh: 'Cierre más alto',
     statLow: 'Cierre más bajo',
@@ -150,6 +162,14 @@ window.XMR_LOCALES.es = {
     '2026-04-28': {
       title: 'Abre la beta de FCMP++',
       body: 'Se publica la stressnet beta v1.0 para pruebas públicas; en septiembre una tercera beta añade compatibilidad con carteras caliente/fría y pruebas de RandomX v2. Todavía faltan carteras hardware, multifirma y pruebas de transacción, y no hay fecha para la mainnet: los desarrolladores apuntan a 2027.'
+    },
+    '2025-08-12': {
+      title: 'Qubic dice tener la red',
+      body: 'El pool de Qubic afirma que superó el 51% de la potencia de cálculo de Monero y reorganiza la cadena seis bloques. XMR cae alrededor de un 9% y Kraken pausa los depósitos por precaución. Qubic lo presenta como una demostración de minería egoísta; un estudio revisado por pares un año después estima su cuota media en un 23% y no encuentra una mayoría sostenida.'
+    },
+    '2026-11-20': {
+      title: 'El Monero envuelto muere',
+      body: 'Una cartera financiada por el creador de XMR1, el Monero envuelto de Wagyu, vende unos 13,5 millones de dólares en media hora y el token pasa de $488 a cerca de $1. El XMR nativo y los futuros de XMR en Hyperliquid apenas se mueven. PerpetualCow, portavoz de Wagyu, culpa a una clave robada en el alojamiento del proyecto y promete devolver el dinero a los compradores.'
     },
     '2026-11-30': {
       title: 'La caída de noviembre',

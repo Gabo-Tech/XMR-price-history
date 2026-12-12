@@ -1,16 +1,34 @@
 :root {
+  /* dark is the house look: charcoal pages lit from above by monero orange */
   --bg: #0a0908;
   --bg-rgb: 10 9 8;
   --panel: #100e0c;
   --ink: #efe8dc;
+  --ink-rgb: 239 232 220;
   --ink-soft: #c6bdb1;
   --mute: #9b9187;
   --faint: #6d655c;
+  --strong: #ffffff;
   --line: #ff6a1f;
+  --line-rgb: 255 106 31;
   --line-soft: #ffab7c;
-  --hair: rgba(239, 232, 220, 0.12);
-  --hair-soft: rgba(239, 232, 220, 0.07);
+  --accent-text: #ff8f4d;
+  --hair: rgb(var(--ink-rgb) / 0.12);
+  --hair-soft: rgb(var(--ink-rgb) / 0.07);
   --border: var(--hair-soft);
+
+  --axis: #857b70;
+  --axis-dim: #7d7369;
+  --axis-bright: #a89e92;
+  --scroll: #4b382c;
+  --scroll-hover: #ff6a1f;
+  --up: #8fbf9a;
+  --down: #d08a7c;
+
+  --glow-a: 0.16;
+  --glow-b: 0.07;
+  --haze: 0.05;
+  --glow-c: 0.045;
 
   --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -22,6 +40,54 @@
   --c-research: #8099a3;
   --c-community: #a48b9d;
 }
+
+/* ------------------------------------------------------------------ *
+ *  Light mode: warm paper, same monero orange, orange lifted for contrast
+ * ------------------------------------------------------------------ */
+
+[data-theme="light"] {
+  --bg: #f7f2ea;
+  --bg-rgb: 247 242 234;
+  --panel: #fffdf8;
+  --ink: #1c1611;
+  --ink-rgb: 28 22 17;
+  --ink-soft: #453a31;
+  --mute: #6a5f54;
+  --faint: #8a7f73;
+  --strong: #000000;
+  --line: #e2540a;
+  --line-rgb: 226 84 10;
+  --line-soft: #b8450a;
+  --accent-text: #c2460a;
+  --hair: rgb(var(--ink-rgb) / 0.16);
+  --hair-soft: rgb(var(--ink-rgb) / 0.1);
+
+  --axis: #7b7064;
+  --axis-dim: #8d8276;
+  --axis-bright: #5d5348;
+  --scroll: #cbb9a4;
+  --scroll-hover: #e2540a;
+  --up: #2f7a4a;
+  --down: #b3412f;
+
+  --glow-a: 0.11;
+  --glow-b: 0.06;
+  --haze: 0.075;
+  --glow-c: 0.04;
+
+  --c-protocol: #d1520a;
+  --c-price: #9a6c1c;
+  --c-exchange: #a4533d;
+  --c-research: #4a6b78;
+  --c-community: #7d6076;
+}
+
+html {
+  background: var(--bg);
+  color-scheme: dark;
+}
+
+[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
 
@@ -40,6 +106,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+body {
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* the room the page sits in: an orange lamp above, warm ink falling to black */
 body::before {
   content: "";
   position: fixed;
@@ -47,8 +118,23 @@ body::before {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(1100px 620px at 50% -18%, rgba(255, 106, 31, 0.13), transparent 70%),
-    radial-gradient(820px 480px at 92% 2%, rgba(239, 232, 220, 0.035), transparent 72%);
+    radial-gradient(1100px 640px at 50% -16%, rgb(var(--line-rgb) / var(--glow-a)), transparent 68%),
+    radial-gradient(760px 520px at 96% 2%, rgb(var(--line-rgb) / var(--glow-b)), transparent 72%),
+    radial-gradient(900px 720px at -6% 52%, rgb(var(--ink-rgb) / var(--glow-c)), transparent 74%);
+}
+
+/* a single orange filament across the top of the page */
+body::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 50;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 4%, var(--line) 34%, #ffb066 52%, var(--line) 70%, transparent 96%);
+  opacity: 0.85;
 }
 
 .wrap {
@@ -85,7 +171,22 @@ h1 {
 h1 em {
   font-style: italic;
   font-weight: 300;
-  color: var(--ink);
+  color: var(--accent-text);
+  text-shadow: 0 0 46px rgb(var(--line-rgb) / 0.35);
+}
+
+[data-theme="light"] h1 em { text-shadow: none; }
+
+/* words the page wants you to keep: orange, underlined like a marker pass */
+.hl {
+  font-style: normal;
+  color: var(--accent-text);
+  background: linear-gradient(180deg, transparent 56%, rgb(var(--line-rgb) / 0.18) 56%, rgb(var(--line-rgb) / 0.18) 94%, transparent 94%);
+  padding: 0 0.08em;
+}
+
+[data-theme="light"] .hl {
+  background: linear-gradient(180deg, transparent 56%, rgb(var(--line-rgb) / 0.14) 56%, rgb(var(--line-rgb) / 0.14) 94%, transparent 94%);
 }
 
 .lede {
@@ -125,8 +226,8 @@ h1 em {
 .t-label { color: var(--faint); font-size: 11.5px; letter-spacing: 0; }
 .t-price { font-size: 18px; }
 .t-change { font-size: 12px; color: var(--mute); }
-.t-change.up { color: #8fbf9a; }
-.t-change.down { color: #d08a7c; }
+.t-change.up { color: var(--up); }
+.t-change.down { color: var(--down); }
 .t-stamp { font-size: 11px; color: var(--faint); margin-left: auto; }
 
 .stats {
@@ -189,6 +290,16 @@ h1 em {
   margin: 0;
 }
 
+.chart-head-text h2::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 2px;
+  margin-right: 11px;
+  vertical-align: 0.32em;
+  background: var(--line);
+}
+
 .chart-head-text p {
   margin: 6px 0 0;
   font-size: 14px;
@@ -225,6 +336,19 @@ h1 em {
 
 .chart-shell { position: relative; margin-top: 10px; }
 
+/* a faint orange horizon under the line, so the plot sits in light */
+.chart-shell::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10%;
+  height: 72%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(58% 62% at 48% 62%, rgb(var(--line-rgb) / var(--haze, 0.06)), transparent 72%);
+}
+
 /* the year travels behind the plot as a ghost numeral */
 .year-ghost {
   position: absolute;
@@ -239,7 +363,7 @@ h1 em {
   font-size: clamp(140px, 20vw, 300px);
   line-height: 0.72;
   letter-spacing: -0.05em;
-  color: rgba(239, 232, 220, 0.034);
+  color: rgb(var(--ink-rgb) / 0.034);
   user-select: none;
   transition: opacity 0.6s ease;
 }
@@ -254,7 +378,7 @@ h1 em {
   user-select: none;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
-  scrollbar-color: #4b382c var(--bg);
+  scrollbar-color: var(--scroll) var(--bg);
 }
 
 .stage.is-dragging { cursor: grabbing; }
@@ -271,7 +395,7 @@ h1 em {
 
 .stage::-webkit-scrollbar { height: 8px; }
 .stage::-webkit-scrollbar-track { background: transparent; }
-.stage::-webkit-scrollbar-thumb { background: #3a2d25; }
+.stage::-webkit-scrollbar-thumb { background: var(--scroll-hover); }
 .stage::-webkit-scrollbar-thumb:hover { background: var(--line); }
 
 .canvas { position: relative; }
@@ -304,7 +428,7 @@ h1 em {
   transform: translateY(-50%);
   font-family: var(--mono);
   font-size: 10px;
-  color: #857b70;
+  color: var(--axis);
   white-space: nowrap;
 }
 
@@ -448,11 +572,11 @@ h1 em {
   overflow: visible;
 }
 
-.rail-line { fill: none; stroke: rgba(239, 232, 220, 0.28); stroke-width: 1; }
+.rail-line { fill: none; stroke: rgb(var(--ink-rgb) / 0.28); stroke-width: 1; }
 .rail-area { fill: rgba(255, 106, 31, 0.09); }
-.rail-year { fill: #6d655c; font-family: var(--mono); font-size: 8.5px; }
-.rail-ev { stroke: rgba(239, 232, 220, 0.35); stroke-width: 1; }
-.rail-base { stroke: rgba(239, 232, 220, 0.14); stroke-width: 1; }
+.rail-year { fill: var(--faint); font-family: var(--mono); font-size: 8.5px; }
+.rail-ev { stroke: rgb(var(--ink-rgb) / 0.35); stroke-width: 1; }
+.rail-base { stroke: rgb(var(--ink-rgb) / 0.14); stroke-width: 1; }
 
 .rail-win {
   position: absolute;
@@ -469,20 +593,20 @@ h1 em {
 
 /* ---------- chart ink ---------- */
 
-.grid { stroke: rgba(239, 232, 220, 0.055); stroke-width: 1; }
-.grid-v { stroke: rgba(239, 232, 220, 0.05); }
-.grid-y { stroke: rgba(239, 232, 220, 0.13); }
+.grid { stroke: rgb(var(--ink-rgb) / 0.055); stroke-width: 1; }
+.grid-v { stroke: rgb(var(--ink-rgb) / 0.05); }
+.grid-y { stroke: rgb(var(--ink-rgb) / 0.13); }
 
-.rule-v { stroke: rgba(239, 232, 220, 0.16); stroke-width: 1; }
+.rule-v { stroke: rgb(var(--ink-rgb) / 0.16); stroke-width: 1; }
 
 .axis {
-  fill: #857b70;
+  fill: var(--axis);
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0;
 }
-.axis.year { fill: #a89e92; font-size: 10.5px; }
-.axis.month { fill: #7d7369; font-size: 9.5px; }
+.axis.year { fill: var(--axis-bright); font-size: 10.5px; }
+.axis.month { fill: var(--axis-dim); font-size: 9.5px; }
 .axis.live-label { fill: var(--line-soft); }
 
 .price-line {
@@ -495,7 +619,7 @@ h1 em {
 
 .leader {
   fill: none;
-  stroke: rgba(239, 232, 220, 0.22);
+  stroke: rgb(var(--ink-rgb) / 0.22);
   stroke-width: 1;
 }
 .leader.is-active, .leader.is-hot { stroke: var(--bc); opacity: 0.9; }
@@ -523,7 +647,7 @@ h1 em {
 
 .cross { opacity: 0; transition: opacity 0.12s; }
 .cross.is-on { opacity: 1; }
-.cross-line { stroke: rgba(239, 232, 220, 0.28); stroke-width: 1; }
+.cross-line { stroke: rgb(var(--ink-rgb) / 0.28); stroke-width: 1; }
 .cross-dot { fill: var(--ink); }
 
 .tip {
@@ -532,7 +656,7 @@ h1 em {
   transform: translate(-50%, -160%);
   padding: 4px 8px;
   background: var(--ink);
-  color: #0a0908;
+  color: var(--bg);
   font-family: var(--mono);
   font-size: 10.5px;
   white-space: nowrap;
@@ -575,7 +699,7 @@ h1 em {
 
 .bubble:hover,
 .bubble:focus-visible {
-  background: linear-gradient(90deg, rgba(239, 232, 220, 0.05), transparent 78%);
+  background: linear-gradient(90deg, rgb(var(--ink-rgb) / 0.05), transparent 78%);
   border-left-color: var(--bc);
   outline: none;
 }
@@ -619,7 +743,7 @@ h1 em {
   color: var(--ink);
 }
 
-.bubble.is-active .b-title { color: #fff; }
+.bubble.is-active .b-title { color: var(--strong); }
 
 /* ---------- reader ---------- */
 
@@ -752,7 +876,7 @@ h1 em {
 }
 
 .event-card .ev-price { color: var(--faint); }
-.event-card.is-active { background: rgba(239, 232, 220, 0.025); }
+.event-card.is-active { background: rgb(var(--ink-rgb) / 0.025); }
 
 /* ---------- footer ---------- */
 
@@ -903,8 +1027,54 @@ h1 em {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 12px 16px;
   margin-bottom: 18px;
+}
+
+.hero-tools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* ---------- light / dark ---------- */
+
+.theme-btn {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--hair);
+  border-radius: 2px;
+  color: var(--faint);
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.theme-btn svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.theme-btn .ico-moon { display: none; }
+[data-theme="light"] .theme-btn .ico-sun { display: none; }
+[data-theme="light"] .theme-btn .ico-moon { display: block; }
+
+.theme-btn:hover,
+.theme-btn:focus-visible {
+  color: var(--line);
+  border-color: var(--line);
+  background: rgb(var(--line-rgb) / 0.06);
+  outline: none;
 }
 
 .lang {
@@ -1038,6 +1208,170 @@ h1 em {
   font-family: var(--serif);
   font-size: 14px;
 }
+
+/* ---------- embed: hand the chart out as an iframe ---------- */
+
+.embed-box {
+  margin-top: clamp(46px, 6vw, 80px);
+  padding-top: clamp(24px, 3vw, 36px);
+  border-top: 1px solid var(--hair);
+}
+
+.embed-kicker {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.embed-box h2 {
+  margin: 12px 0 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(24px, 2.6vw, 33px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.embed-note {
+  margin: 12px 0 0;
+  max-width: 56ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--mute);
+}
+
+.embed-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(18px, 2.4vw, 30px);
+  margin-top: 26px;
+  align-items: start;
+}
+
+.embed-preview {
+  border: 1px solid var(--hair);
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.embed-preview iframe {
+  display: block;
+  width: 100%;
+  height: 420px;
+  border: 0;
+}
+
+.embed-block + .embed-block { margin-top: 22px; }
+
+.embed-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.embed-pre {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--hair);
+  background: var(--panel);
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  white-space: pre;
+}
+
+.embed-url {
+  display: block;
+  padding: 12px 14px;
+  border: 1px solid var(--hair);
+  background: var(--panel);
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  /* one column: a long line of code must not stretch the page sideways */
+  .embed-grid { grid-template-columns: minmax(0, 1fr); }
+  .embed-preview iframe { height: 360px; }
+}
+
+.embed-preview,
+.embed-tools,
+.embed-block,
+.embed-pre,
+.embed-url { min-width: 0; max-width: 100%; }
+
+/* ---------- embed mode: the same page, chart only ---------- */
+
+.is-embed .hero,
+.is-embed .reader,
+.is-embed .wire,
+.is-embed .event-list,
+.is-embed .embed-box,
+.is-embed .foot { display: none; }
+
+/* the narrow layout shows the list below the chart: not inside a frame */
+.is-embed .chart-wrap.is-mobile .event-list { display: none; }
+
+.is-embed .chart-wrap { padding-top: 12px; }
+.is-embed .pin-stage { position: static; height: auto; display: block; }
+.is-embed .chart-head { padding-bottom: 8px; }
+.is-embed .chart-head-text h2 { font-size: clamp(16px, 2.2vw, 20px); }
+.is-embed .chart-head-text p { display: none; }
+/* the narrow layout drops the legend; the frame keeps it, the dots need it */
+.is-embed .chart-wrap.is-mobile .legend { display: flex; font-size: 9.5px; gap: 4px 10px; }
+.is-embed .scroll-note { display: none; }
+.is-embed .year-ghost { font-size: clamp(90px, 22vw, 190px); }
+
+/* a dot opens the event card inside the frame, where there is no reader */
+.is-embed .chart-wrap.is-mobile .pin-card { display: block; }
+.is-embed .pin-card {
+  left: 10px;
+  right: 10px;
+  bottom: 6px;
+  width: auto;
+  max-width: 430px;
+  padding: 12px 18px 13px;
+}
+.is-embed .pin-card h3 { font-size: 18px; margin-bottom: 6px; }
+.is-embed .pin-card p { font-size: 12.5px; line-height: 1.55; }
+.is-embed .pc-meta { margin-bottom: 6px; }
+
+/* a way out of the frame, for whoever finds it on someone else's site */
+.embed-foot { display: none; }
+
+.is-embed .embed-foot {
+  display: block;
+  margin: 8px 0 10px;
+  padding-top: 7px;
+  border-top: 1px solid var(--hair-soft);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.is-embed .embed-foot a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.is-embed .embed-foot a:hover { color: var(--line); }
 
 /* ---------- responsive ---------- */
 

@@ -6,14 +6,26 @@ window.XMR_LOCALES.it = {
   },
   ui: {
     langLabel: 'Lingua',
+     themeLight: 'Passa al tema chiaro',
+     themeDark: 'Passa al tema scuro',
     shareLabel: 'Condividi',
     shareCopied: 'Link copiato',
     shareTitle: 'Copia il link a questa pagina, con la sua anteprima',
+
+    embedKicker: 'Incorpora',
+    embedTitle: 'Metti questa cronologia sul tuo sito',
+    embedNote: 'Copia il codice qui sotto e incollalo in qualsiasi pagina che accetta HTML. Il riquadro mostra lo stesso grafico e gli stessi eventi, e resta aggiornato da solo.',
+    embedCodeLabel: 'Codice iframe',
+    embedCopy: 'Copia codice',
+    embedCopyLink: 'Copia link',
+    embedCopied: 'Copiato',
+    embedLinkLabel: 'Oppure solo il link',
+    embedOpenFull: 'Apri la cronologia completa',
     heroNote: 'La storia del prezzo di Monero, da maggio 2014 a oggi',
     heroH1a: 'Il prezzo della ',
     heroH1em: 'privacy',
     heroH1b: ', in una riga.',
-    lede: 'Monero \u00e8 stato definito un referendum sulla privacy finanziaria. Questo \u00e8 quel referendum trasformato in una linea del tempo: la linea \u00e8 il mercato, i punti sono i giorni in cui la rete \u00e8 cambiata sotto di essa \u2014 un fork che ha nascosto gli importi, un exchange che se n\u2019\u00e8 andato, un record che ha impiegato otto anni a cadere. Si apre a maggio 2014 con un anno sullo schermo: scorri e la pagina resta ferma mentre gli anni passano di lato, poi ti lascia andare.',
+    lede: 'Monero \u00e8 stato definito un referendum sulla **privacy finanziaria**. Questo \u00e8 quel referendum trasformato in una linea del tempo: **la linea \u00e8 il mercato**, i punti sono i giorni in cui la rete \u00e8 cambiata sotto di essa \u2014 un fork che ha nascosto gli importi, un exchange che se n\u2019\u00e8 andato, un record che ha impiegato **otto anni** a cadere. Si apre a maggio 2014 con un anno sullo schermo: scorri e la pagina resta ferma mentre gli anni passano di lato, poi ti lascia andare.',
 
     statHigh: 'Massimo di chiusura',
     statLow: 'Minimo di chiusura',
@@ -150,6 +162,14 @@ window.XMR_LOCALES.it = {
     '2026-04-28': {
       title: 'Apre la beta di FCMP++',
       body: 'La stressnet beta v1.0 viene pubblicata per i test pubblici; a settembre una terza beta aggiunge il supporto hot/cold wallet e i test di RandomX v2. Mancano ancora hardware wallet, multisig e prove di transazione, e non c\u2019\u00e8 una data per la mainnet \u2014 gli sviluppatori indicano il 2027.'
+    },
+    '2025-08-12': {
+      title: 'Qubic dice di avere la rete',
+      body: 'Il pool di Qubic afferma di aver superato il 51% dell\u2019hashrate di Monero e riorganizza la catena per sei blocchi. XMR perde circa il 9% e Kraken sospende i depositi per precauzione. Qubic la presenta come una dimostrazione di selfish mining; uno studio peer-reviewed un anno dopo stima la sua quota media al 23% e non trova una maggioranza stabile.'
+    },
+    '2026-11-20': {
+      title: 'Il Monero incartato muore',
+      body: 'Un wallet finanziato dal creatore di XMR1, il Monero incartato di Wagyu, vende circa 13,5 milioni di dollari in mezz\u2019ora e il token passa da $488 a circa $1. L\u2019XMR nativo e i future su XMR di Hyperliquid si muovono appena. PerpetualCow, portavoce di Wagyu, dà la colpa a una chiave rubata all\u2019hosting del progetto e promette rimborsi personali.'
     },
     '2026-11-30': {
       title: 'Il calo di novembre',

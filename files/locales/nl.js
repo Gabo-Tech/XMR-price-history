@@ -6,14 +6,26 @@ window.XMR_LOCALES.nl = {
   },
   ui: {
     langLabel: 'Taal',
+     themeLight: 'Overschakelen naar licht thema',
+     themeDark: 'Overschakelen naar donker thema',
     shareLabel: 'Delen',
     shareCopied: 'Link gekopieerd',
     shareTitle: 'Kopieer de link naar deze pagina, met de voorbeeldkaart',
+
+    embedKicker: 'Insluiten',
+    embedTitle: 'Deze tijdlijn op je eigen site',
+    embedNote: 'Kopieer de code hieronder en plak die in elke pagina die HTML toelaat. Het kader toont dezelfde grafiek en dezelfde gebeurtenissen, en blijft vanzelf actueel.',
+    embedCodeLabel: 'Iframe-code',
+    embedCopy: 'Code kopiëren',
+    embedCopyLink: 'Link kopiëren',
+    embedCopied: 'Gekopieerd',
+    embedLinkLabel: 'Of alleen de link',
+    embedOpenFull: 'De hele tijdlijn openen',
     heroNote: 'Een prijsgeschiedenis van Monero, van mei 2014 tot vandaag',
     heroH1a: 'De prijs van ',
     heroH1em: 'privacy',
     heroH1b: ', in \u00e9\u00e9n lijn.',
-    lede: 'Monero wordt wel een referendum over financi\u00eble privacy genoemd. Dit is dat referendum als tijdlijn: de lijn is de markt, de stippen zijn de dagen waarop het netwerk eronder veranderde \u2014 een fork die bedragen verborg, een beurs die afhaakte, een record dat acht jaar nodig had om te sneuvelen. De tijdlijn opent in mei 2014 met een jaar in beeld: scroll en de pagina blijft staan terwijl de jaren zijwaarts voorbijgaan, en laat je daarna weer gaan.',
+    lede: 'Monero wordt wel een referendum over **financi\u00eble privacy** genoemd. Dit is dat referendum als tijdlijn: **de lijn is de markt**, de stippen zijn de dagen waarop het netwerk eronder veranderde \u2014 een fork die bedragen verborg, een beurs die afhaakte, een record dat **acht jaar** nodig had om te sneuvelen. De tijdlijn opent in mei 2014 met een jaar in beeld: scroll en de pagina blijft staan terwijl de jaren zijwaarts voorbijgaan, en laat je daarna weer gaan.',
 
     statHigh: 'Hoogste slotkoers',
     statLow: 'Laagste slotkoers',
@@ -150,6 +162,14 @@ window.XMR_LOCALES.nl = {
     '2026-04-28': {
       title: 'FCMP++ b\u00e8ta opent',
       body: 'Beta-stressnet v1.0 wordt gepubliceerd voor publieke tests; in september voegt een derde b\u00e8ta ondersteuning voor hot/cold wallets en RandomX v2-tests toe. Hardware wallets, multisig en transactiebewijzen ontbreken nog, en er is geen datum voor mainnet \u2014 ontwikkelaars wijzen op 2027.'
+    },
+    '2025-08-12': {
+      title: 'Qubic claimt het netwerk',
+      body: 'De Qubic-pool zegt dat hij 51% van Monero\u2019s hashkracht heeft gepasseerd en reorganiseert de keten zes blokken diep. XMR zakt ruim 9% en Kraken pauzeert voor de zekerheid stortingen. Qubic noemt het een demonstratie van selfish mining; een peer-reviewed studie een jaar later schat zijn gemiddelde aandeel op 23% en vindt geen blijvende meerderheid.'
+    },
+    '2026-11-20': {
+      title: 'Verpakt Monero gaat naar nul',
+      body: 'Een wallet die door de maker van XMR1 \u2014 Wagyu\u2019s verpakte Monero \u2014 werd gefinancierd, verkoopt in een half uur ongeveer $13,5 miljoen en de token gaat van $488 naar ongeveer $1. Het echte XMR en de XMR-futures op Hyperliquid bewegen nauwelijks. PerpetualCow, die voor Wagyu spreekt, wijt het aan een gestolen deployer-sleutel bij de hoster en belooft persoonlijke terugbetalingen.'
     },
     '2026-11-30': {
       title: 'De daling van november',

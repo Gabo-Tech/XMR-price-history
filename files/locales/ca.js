@@ -10,14 +10,26 @@ window.XMR_LOCALES.ca = {
 
   ui: {
     langLabel: 'Idioma',
+     themeLight: 'Canviar al tema clar',
+     themeDark: 'Canviar al tema fosc',
     shareLabel: 'Comparteix',
     shareCopied: 'Enllaç copiat',
     shareTitle: 'Copia l’enllaç a esta pàgina, amb la seua targeta de previsualització',
+
+    embedKicker: 'Incrustar',
+    embedTitle: 'Posa esta línia de temps en la teua web',
+    embedNote: 'Copia el codi de baix i pega’l en qualsevol pàgina que accepte HTML. El marc mostra el mateix gràfic i els mateixos fets, i es manté al dia tot sol.',
+    embedCodeLabel: 'Codi iframe',
+    embedCopy: 'Copiar codi',
+    embedCopyLink: 'Copiar enllaç',
+    embedCopied: 'Copiat',
+    embedLinkLabel: 'O només l’enllaç',
+    embedOpenFull: 'Obrir la línia de temps completa',
     heroNote: 'Una història del preu de Monero, de maig de 2014 fins a hui',
     heroH1a: 'El preu de la ',
     heroH1em: 'privadesa',
     heroH1b: ', en una línia.',
-    lede: 'S\u2019ha dit que Monero és un referèndum sobre la privadesa financera. Ací el teniu dibuixat com una línia temporal: la línia és el mercat, i els punts són els dies en què la xarxa va canviar per davall \u2014 una bifurcació que va amagar les quantitats, un exchange que se\u2019n va anar, un rècord que va tardar huit anys a caure. Comença al maig de 2014 amb un any en pantalla: fes scroll i la pàgina es queda quieta mentres els anys passen de costat, i després et deixa continuar.',
+    lede: 'S’ha dit que Monero és un referèndum sobre **la privadesa financera**. Ací el teniu dibuixat com una línia temporal: **la línia és el mercat**, i els punts són els dies en què la xarxa va canviar per davall — una bifurcació que va amagar les quantitats, un exchange que se’n va anar, un rècord que va tardar **huit anys** a caure. Comença al maig de 2014 amb un any en pantalla: fes scroll i la pàgina es queda quieta mentres els anys passen de costat, i després et deixa continuar.',
 
     statHigh: 'Tancament més alt',
     statLow: 'Tancament més baix',
@@ -155,6 +167,14 @@ window.XMR_LOCALES.ca = {
     '2026-04-28': {
       title: 'S\u2019obri la beta de FCMP++',
       body: 'Es publica la beta stressnet v1.0 per a proves públiques; cap a setembre una tercera beta afegix suport per a carteres calenta/freda i proves de RandomX v2. Encara falten carteres de maquinari, multifirma i proves de transacció, i no hi ha data per a la mainnet \u2014 els desenvolupadors apunten a 2027.'
+    },
+    '2025-08-12': {
+      title: 'Qubic diu que té la xarxa',
+      body: 'El pool de Qubic afirma que va superar el 51% de la potència de càlcul de Monero i reorganitza la cadena sis blocs. XMR cau al voltant d\u2019un 9% i Kraken pausa els depòsits per precaució. Qubic ho presenta com una demostració de mineria egoista; un estudi revisat per parells un any després estima la seua quota mitjana en un 23% i no troba una majoria sostinguda.'
+    },
+    '2026-11-20': {
+      title: 'El Monero embolicat mor',
+      body: 'Una cartera finançada pel creador d\u2019XMR1, el Monero embolicat de Wagyu, ven uns 13,5 milions de dòlars en mitja hora i el token passa de $488 a prop de $1. L\u2019XMR natiu i els futurs d\u2019XMR a Hyperliquid a penes es mouen. PerpetualCow, portaveu de Wagyu, culpa una clau robada a l\u2019allotjament del projecte i promet tornar els diners als compradors.'
     },
     '2026-11-30': {
       title: 'La caiguda de novembre',

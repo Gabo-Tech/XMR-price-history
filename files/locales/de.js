@@ -7,14 +7,26 @@ window.XMR_LOCALES.de = {
   },
   ui: {
     langLabel: 'Sprache',
+     themeLight: 'Zum hellen Design wechseln',
+     themeDark: 'Zum dunklen Design wechseln',
     shareLabel: 'Teilen',
     shareCopied: 'Link kopiert',
     shareTitle: 'Kopiere den Link zu dieser Seite, mit ihrer Vorschaukarte',
+
+    embedKicker: 'Einbetten',
+    embedTitle: 'Diese Zeitleiste auf deiner Website',
+    embedNote: 'Kopiere den Code unten und füge ihn in jede Seite ein, die HTML erlaubt. Der Rahmen zeigt dasselbe Diagramm und dieselben Ereignisse und bleibt von selbst aktuell.',
+    embedCodeLabel: 'Iframe-Code',
+    embedCopy: 'Code kopieren',
+    embedCopyLink: 'Link kopieren',
+    embedCopied: 'Kopiert',
+    embedLinkLabel: 'Oder nur der Link',
+    embedOpenFull: 'Ganze Zeitleiste öffnen',
     heroNote: 'Eine Preisgeschichte von Monero, von Mai 2014 bis heute',
     heroH1a: 'Der Preis der ',
     heroH1em: 'Privatheit',
     heroH1b: ', in einer Linie.',
-    lede: 'Monero gilt als Referendum \u00fcber finanzielle Privatsph\u00e4re. Hier ist dieses Referendum als Zeitstrahl gezeichnet: Die Linie ist der Markt, die Punkte sind die Tage, an denen sich das Netzwerk darunter ver\u00e4ndert hat \u2014 ein Fork, der Betr\u00e4ge verbarg, eine B\u00f6rse, die ging, ein Rekord, der acht Jahre brauchte. Er beginnt im Mai 2014 mit einem Jahr auf dem Schirm: Beim Scrollen h\u00e4lt die Seite an, w\u00e4hrend die Jahre seitw\u00e4rts ziehen, und l\u00e4sst dich dann weiter.',
+    lede: 'Monero gilt als Referendum \u00fcber **finanzielle Privatsph\u00e4re**. Hier ist dieses Referendum als Zeitstrahl gezeichnet: **Die Linie ist der Markt**, die Punkte sind die Tage, an denen sich das Netzwerk darunter ver\u00e4ndert hat \u2014 ein Fork, der Betr\u00e4ge verbarg, eine B\u00f6rse, die ging, ein Rekord, der **acht Jahre** brauchte. Er beginnt im Mai 2014 mit einem Jahr auf dem Schirm: Beim Scrollen h\u00e4lt die Seite an, w\u00e4hrend die Jahre seitw\u00e4rts ziehen, und l\u00e4sst dich dann weiter.',
 
     statHigh: 'H\u00f6chster Schlusskurs',
     statLow: 'Tiefster Schlusskurs',
@@ -151,6 +163,14 @@ window.XMR_LOCALES.de = {
     '2026-04-28': {
       title: 'FCMP++-Beta startet',
       body: 'Beta-Stressnet v1.0 wird zum \u00f6ffentlichen Test ver\u00f6ffentlicht; bis September erg\u00e4nzt eine dritte Beta Unterst\u00fctzung f\u00fcr Hot/Cold-Wallets und RandomX-v2-Tests. Hardware-Wallets, Multisig und Transaktionsbeweise fehlen weiterhin, ein Mainnet-Termin steht nicht fest \u2014 die Entwickler nennen 2027.'
+    },
+    '2025-08-12': {
+      title: 'Qubic beansprucht das Netz',
+      body: 'Der Qubic-Pool erklärt, er habe 51 % der Rechenleistung von Monero überschritten, und reorganisiert die Kette sechs Blöcke tief. XMR fällt rund 9 %, Kraken pausiert vorsorglich Einzahlungen. Qubic nennt es eine Vorführung von Selfish Mining; eine begutachtete Studie ein Jahr später schätzt seinen Anteil im Mittel auf 23 % und findet keine dauerhafte Mehrheit.'
+    },
+    '2026-11-20': {
+      title: 'Verpacktes Monero stirbt',
+      body: 'Eine Wallet, die vom Ersteller von XMR1 finanziert wurde \u2014 Wagyu\u2019s verpacktem Monero \u2014, verkauft in einer halben Stunde rund 13,5 Millionen Dollar davon, und der Token fällt von 488 auf etwa 1 Dollar. Das echte XMR und die XMR-Futures auf Hyperliquid bewegen sich kaum. PerpetualCow, der für Wagyu spricht, macht einen gestohlenen Deployer-Schlüssel beim Hoster verantwortlich und verspricht persönliche Rückzahlungen.'
     },
     '2026-11-30': {
       title: 'Der November-Rutsch',
